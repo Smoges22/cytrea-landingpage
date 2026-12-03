@@ -9,6 +9,7 @@ const downloads = require("./download-config.js").resolve();
 const {partnerPages} = require("./m01-partners.cjs");
 const {finishPages} = require("./m01-finish-pages.cjs");
 const responsive = require("./m01-responsive-assets.cjs");
+const {excludedPaths, publicScreens} = require("./m01-public-screens.cjs");
 const filename = process.argv[2] || path.join(__dirname, "../handoff-v0.5/Cytrea_V2_M01_Premium_Prototype_v0.5.html");
 const source = loadPrototype(filename);
 const views = Object.fromEntries([...source.matchAll(/<section\b(?=[^>]*data-screen)[^>]*\bid="([^\"]+)"/g)].map(match => [match[1], elementById(source, match[1])]));
@@ -72,15 +73,27 @@ function retainCompatibleMain(file, html) {
     .replace('Start a conversation to discuss the role; this example shows the caregiver side of the chat.', 'Start a conversation to discuss the role, schedule and next step.');
 }
 
+function refineHeadingStops(html) {
+  return html.replace(/(<h[12]\b[^>]*>)([\s\S]*?)(<\/h[12]>)/g, (_, open, text, close) =>
+    open + text.replace(/([A-Za-z0-9’]+)\.(?=(?:<\/em>)?(?:<br\s*\/?>|\s*$))/g, '<span class="m01-heading-ending">$1<span class="m01-heading-stop">.</span></span>') + close);
+}
+
 for (const file of [...files, "schools"]) {
   const prior = originals[`${file}.html`];
   const isNew = Boolean(bodies[file]);
   // Preserve legal/support main content, existing galleries and route front matter.
-  const main = isNew ? `<main id="content" tabindex="-1">${customerCopy(bodies[file])}</main>` : retainCompatibleMain(file, elementById(prior, "content"));
+  let main = isNew ? `<main id="content" tabindex="-1">${customerCopy(bodies[file])}</main>` : retainCompatibleMain(file, elementById(prior, "content"));
+  main = publicScreens(main);
+  if (isNew || ["showcase", "walkthrough"].includes(file)) main = refineHeadingStops(main);
   if (!main) throw new Error(`Missing main: ${file}`);
   const front = file === "index" ? "" : prior?.match(/^---[\s\S]*?---\s*/)?.[0] || `---\nlayout: null\npermalink: /${file}/\nredirect_from: /${file}.html\n---\n`;
   let head = prior ? prior.match(/<head>([\s\S]*?)<\/head>/i)[1] : `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${schoolHead}`;
   head = head.replace(/<link\b[^>]*(?:rel="(?:icon|preload|stylesheet)")[^>]*>/g, "").replace(/<script\b[^>]*src="[^\"]+"[^>]*><\/script>/g, "");
+  if (file === "vendor-partners") {
+    const description = "Explore services for Adult Family Homes, contact vendor partners directly, or apply to list your business with Cytrea.";
+    head = head.replace(/(<meta\s+name="description"\s+content=")[^\"]*(")/, `$1${description}$2`)
+      .replace(/(<meta\s+property="og:description"\s+content=")[^\"]*(")/, `$1${description}$2`);
+  }
   const styles = [...(file === "index" ? ["m01-critical.css"] : ["cytrea.css", "experiences.css"]), ...(isNew ? ["m01-design.css"] : []), "m01.css"].map(css => `<link rel="stylesheet" href="/${css}">`).join("\n");
   const hasForms = ["resources", "vendor-partners"].includes(file);
   const scripts = ["download-config.js", ...(hasForms ? ["form-config.js"] : []), "cytrea.js", "experiences.js", ...(hasForms ? ["forms.js"] : []), ...(file === "vendor-partners" ? ["vendor-intake.js"] : [])].map(js => `<script src="/${js}" defer></script>`).join("\n");
@@ -100,12 +113,11 @@ for (const file of [...files, "schools"]) {
   });
   fs.writeFileSync(path.join(__dirname, `${file}.html`), html);
 }
-// Remove the public design credit on the special return page as explicitly
-// ordered; retain every other byte/handler of its accepted static handoff.
+// Owner restores the credit and requests the shared navy footer. Change only
+// that footer and its stylesheet; preserve the main and every return handler.
 const paymentReturn = original("payment-return/index.html");
-const credit = /<a class="footer-attribution"[^>]*>Web design by Sam<\/a>/;
-if (!credit.test(paymentReturn)) throw new Error("Expected the isolated payment-return credit.");
-fs.writeFileSync(path.join(__dirname, "payment-return/index.html"), paymentReturn.replace(credit, ""));
+if (!/<footer\b[\s\S]*?<\/footer>/.test(paymentReturn)) throw new Error("Expected the payment-return footer.");
+fs.writeFileSync(path.join(__dirname, "payment-return/index.html"), paymentReturn.replace(/<footer\b[\s\S]*?<\/footer>/, shell.footer()).replace("</head>", '<link rel="stylesheet" href="/m01.css">\n</head>'));
 fs.writeFileSync(path.join(__dirname, "m01-design.css"), "/* Approved v0.5 design tokens and composition; original source SHA-256 pinned in m01-source.cjs. */\n" + [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(match => match[1]).join("\n"));
 // Home needs the approved composition, shared shell and screenshot dialog only.
 // Extract these existing functional styles instead of loading 127KB of unused
@@ -123,8 +135,9 @@ manifest.routes.push("schools");
 manifest.sourceFiles.push("schools.html", "m01-design.css", "m01.css", "m01.js");
 manifest.sourceFiles.push("images/branding/cytrea-wordmark-web.png", "images/branding/cytrea-icon-web.png");
 manifest.sourceFiles.push("m01-critical.css", ...responsive.assets.map(item => item.output));
+manifest.sourceFiles = manifest.sourceFiles.filter(file => !excludedPaths.includes(file));
 manifest.sourceFiles.sort();
 fs.writeFileSync(path.join(__dirname, "hosting-public-files.json"), JSON.stringify(manifest, null, 2) + "\n");
 const sitemap = original("sitemap.xml").replace("</urlset>", "  <url><loc>https://cytrea.com/schools/</loc></url>\n</urlset>");
 fs.writeFileSync(path.join(__dirname, "sitemap.xml"), sitemap);
-console.log("Generated M01 finishing: approved composition, retained contracts; payment-return changes only the public footer credit.");
+console.log("Generated owner-approved M01 delta: photo-free public screens, shared footer, preserved return handlers.");

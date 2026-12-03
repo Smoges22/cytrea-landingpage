@@ -5,10 +5,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const sharp = require(process.env.CYTREA_SHARP_PATH || "C:/Users/samue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp");
+const {excludedPaths} = require("./m01-public-screens.cjs");
 const hash = buffer => crypto.createHash("sha256").update(buffer).digest("hex");
 (async () => {
   const manifest = require("./hosting-public-files.json");
-  const sources = manifest.sourceFiles.filter(file => /^images\/web\/[^/]+\/[^/]+\.webp$/.test(file));
+  const sources = manifest.sourceFiles.filter(file => /^images\/web\/[^/]+\/[^/]+\.webp$/.test(file) && !excludedPaths.includes(file));
   const records = [];
   for (const web of sources) {
     const source = web.replace("images/web/", "images/current-app/").replace(/\.webp$/, ".png");
@@ -24,7 +25,8 @@ const hash = buffer => crypto.createHash("sha256").update(buffer).digest("hex");
   }
   const result = {tool:`sharp ${sharp.versions.sharp}`, operation:"Resize full genuine PNG preserving aspect ratio; WebP quality88, no crop or content changes", assets:records};
   fs.writeFileSync(path.join(__dirname, "m01-responsive-assets.cjs"), '"use strict";\n// Build-time provenance; excluded from Pages output.\nmodule.exports = '+JSON.stringify(result,null,2)+";\n");
-  fs.mkdirSync(path.join(__dirname, ".verification/m01-finish"), {recursive:true});
-  fs.writeFileSync(path.join(__dirname, ".verification/m01-finish/asset-provenance.json"), JSON.stringify(result,null,2)+"\n");
+  const provenanceFile = path.resolve(process.env.CYTREA_ASSET_PROVENANCE || path.join(__dirname, ".verification/m01-assets/asset-provenance.json"));
+  fs.mkdirSync(path.dirname(provenanceFile), {recursive:true});
+  fs.writeFileSync(provenanceFile, JSON.stringify(result,null,2)+"\n");
   console.log(JSON.stringify({genuineSources:sources.length, responsiveAssets:records.length, bytes:records.reduce((sum,item)=>sum+item.bytes,0)}));
 })().catch(error => {console.error(error); process.exitCode=1;});

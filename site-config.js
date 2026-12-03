@@ -9,8 +9,8 @@
   else root.CYTREA_SITE = site;
 })(typeof window === "undefined" ? globalThis : window, function () {
   "use strict";
-  // Preserve owner-supplied destinations, but publish only independently verified
-  // accounts. Anonymous checks could not confirm these identities during M01.
+  // Owner-supplied Facebook, Instagram and YouTube identities were verified
+  // against primary destination metadata on December 2, 2026.
   const SOCIAL_LINKS = Object.freeze({
     facebook: "https://www.facebook.com/CytreaApp",
     instagram: "https://www.instagram.com/cytreaconnect/",
@@ -19,12 +19,13 @@
     tiktok: ""
   });
   const SOCIAL_VERIFIED = Object.freeze({
-    facebook: false,
-    instagram: false,
+    facebook: true,
+    instagram: true,
     linkedin: false,
-    youtube: false,
+    youtube: true,
     tiktok: false
   });
+  const SOCIAL_COMING_SOON = Object.freeze({ tiktok: true });
   const SITE_BANNER = Object.freeze({ enabled: false, kind: "public-launch" });
   const platforms = Object.freeze({
     facebook: { name: "Facebook", hosts: ["facebook.com", "www.facebook.com"], icon: "facebook" },
@@ -48,5 +49,5 @@
     if (!banner.enabled || banner.kind !== "public-launch" || downloads?.apple.status !== "public" || downloads?.android.status !== "public") return null;
     return { text: "Cytrea is now available on the App Store and Google Play.", label: "Get Cytrea", href: "/#download" };
   }
-  return Object.freeze({ SOCIAL_LINKS, SOCIAL_VERIFIED, SITE_BANNER, resolveSocial, resolveBanner });
+  return Object.freeze({ SOCIAL_LINKS, SOCIAL_VERIFIED, SOCIAL_COMING_SOON, SITE_BANNER, resolveSocial, resolveBanner });
 });

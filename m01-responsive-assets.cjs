@@ -77,24 +77,6 @@ module.exports = {
       "bytes": 44418
     },
     {
-      "source": "images/current-app/caregiver/caregiver-dashboard.png",
-      "sourceSha256": "3b7b571e1cad4095ef29edd6753afd1bb9f35f9a175f39db3caaac1cffbb3ee1",
-      "output": "images/responsive/caregiver/caregiver-dashboard-320.webp",
-      "sha256": "2beec6f84941bbb84d596aeca164026b212fbb183db231472fac9714ae341835",
-      "width": 320,
-      "height": 694,
-      "bytes": 20622
-    },
-    {
-      "source": "images/current-app/caregiver/caregiver-dashboard.png",
-      "sourceSha256": "3b7b571e1cad4095ef29edd6753afd1bb9f35f9a175f39db3caaac1cffbb3ee1",
-      "output": "images/responsive/caregiver/caregiver-dashboard-560.webp",
-      "sha256": "15d40dc9e2719db57f2efa1866d589fb81e9f2b52a01502c73ef32a191ce9482",
-      "width": 560,
-      "height": 1214,
-      "bytes": 45326
-    },
-    {
       "source": "images/current-app/caregiver/caregiver-job-search.png",
       "sourceSha256": "793bc130cda921c3f74efa3887ca9e61214e1c780f1e449a96e1de208d725329",
       "output": "images/responsive/caregiver/caregiver-job-search-320.webp",
@@ -147,42 +129,6 @@ module.exports = {
       "width": 560,
       "height": 1214,
       "bytes": 36210
-    },
-    {
-      "source": "images/current-app/provider/provider-applicant-review.png",
-      "sourceSha256": "cb302d64d26b166dce9fb8af163cfffbadb6d7126eeccb2ab905c75dd9042f43",
-      "output": "images/responsive/provider/provider-applicant-review-320.webp",
-      "sha256": "a438877725b0a98f3e7e678eab5454a46dbb41e717cde734244e52ac1f109d14",
-      "width": 320,
-      "height": 694,
-      "bytes": 22924
-    },
-    {
-      "source": "images/current-app/provider/provider-applicant-review.png",
-      "sourceSha256": "cb302d64d26b166dce9fb8af163cfffbadb6d7126eeccb2ab905c75dd9042f43",
-      "output": "images/responsive/provider/provider-applicant-review-560.webp",
-      "sha256": "ffb048a67df4d1230dbdc8ca6053c332ea781e5c91b79bba1849359d9ca4a4c1",
-      "width": 560,
-      "height": 1214,
-      "bytes": 50706
-    },
-    {
-      "source": "images/current-app/provider/provider-checks-applicants.png",
-      "sourceSha256": "a18e28acd2f601f7a596eaf9a7548ee2934225bbd33d3fd75160db8a2e477d58",
-      "output": "images/responsive/provider/provider-checks-applicants-320.webp",
-      "sha256": "0625332ccd9bd46e103990c4bfd25b5ba228613e3a94f769d979a3fc0712be7c",
-      "width": 320,
-      "height": 694,
-      "bytes": 24542
-    },
-    {
-      "source": "images/current-app/provider/provider-checks-applicants.png",
-      "sourceSha256": "a18e28acd2f601f7a596eaf9a7548ee2934225bbd33d3fd75160db8a2e477d58",
-      "output": "images/responsive/provider/provider-checks-applicants-560.webp",
-      "sha256": "f265d50def8646a44ac0b1b431602aa8252619fa7d12cb55caa927e79b1e9b5b",
-      "width": 560,
-      "height": 1214,
-      "bytes": 53810
     },
     {
       "source": "images/current-app/provider/provider-dashboard.png",
