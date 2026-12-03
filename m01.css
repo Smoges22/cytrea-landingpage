@@ -460,6 +460,22 @@
 .m01-founder .m01-founder-layout--narrative .m01-founder-story { width: 100%; max-width: 72ch; margin-inline: auto; }
 .m01-founder .m01-founder-story .m01-card > p + p { margin-top: 0; }
 
+/* One footer-derived icon palette; text-label ink remains unchanged. */
+:root { --m01-mint: #8fe1ba; }
+.m01-icon-tone--aqua, .m01-site .m01-card-tone--caregiver, .m01-site .m01-card-tone--vendor { --m01-glyph-color: var(--m01-aqua); }
+.m01-icon-tone--gold, .m01-site .m01-card-tone--provider, .m01-site .m01-card-tone--school { --m01-glyph-color: var(--m01-gold); }
+.m01-icon-tone--mint, .m01-site .m01-card-tone--resource { --m01-glyph-color: var(--m01-mint); }
+.m01-header .m01-nav-icon, .m01-site .m01-card-icon { color: var(--m01-glyph-color, var(--m01-aqua)); background: var(--m01-panel); border-color: var(--m01-line-dark); }
+.m01-site .m01-card--dark .m01-card-icon { color: var(--m01-glyph-color, var(--m01-aqua)); }
+.m01-site #resource-caregivers { --m01-glyph-color: var(--m01-aqua); }
+.m01-site #resource-providers { --m01-glyph-color: var(--m01-gold); }
+.m01-site #resource-help { --m01-glyph-color: var(--m01-mint); }
+.m01-site .resource-hub--editorial .resource-link-icon, .m01-site .resource-hub--editorial .resource-link:is(:hover, :focus-visible) .resource-link-icon { color: var(--m01-glyph-color, var(--m01-mint)); background: var(--m01-panel); border-color: var(--m01-line-dark); }
+.m01-site .form-section legend > .ui-icon { color: var(--m01-aqua); background: var(--m01-panel); border-radius: 5px; }
+.m01-menu-social .social-link { width: 44px; height: 44px; min-width: 44px; border: 1px solid #34596c; border-radius: 11px; background: #294e60; box-shadow: none; }
+.m01-menu-social .social-link img { width: 18px; height: 18px; filter: none; }
+.m01-menu-social .social-link:hover, .m01-menu-social .social-link:focus-visible { background: #355e71; border-color: #6b9ba9; }
+
 /* Shared presentation around genuine screenshots; no runtime or image dependency. */
 .m01-site .m01-device-scene {
   position: relative; isolation: isolate; overflow: visible;
