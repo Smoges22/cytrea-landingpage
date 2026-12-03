@@ -17,8 +17,8 @@ const companyHead = `<title>About Cytrea | Our Mission and Care Community</title
 <meta name="twitter:card" content="summary_large_image">`;
 
 const audiences = [
-  ["Caregivers", "Discover employment opportunities, build professional profiles and connect directly with Adult Family Home providers without paying to access jobs.", "profile", "caregiver"],
-  ["Providers", "Organize recruitment, review caregiver profiles and connect with potential employees through a platform designed around Adult Family Home needs.", "people", "provider"],
+  ["Caregivers", "Discover employment opportunities, build professional profiles and connect directly with Adult Family Home providers without paying to access jobs.", "caregiver", "caregiver"],
+  ["Providers", "Organize recruitment, review caregiver profiles and connect with potential employees through a platform designed around Adult Family Home needs.", "provider", "provider"],
   ["Vendors", "Connect businesses and service professionals with the Adult Family Home community.", "store", "vendor"],
   ["Training schools", "Build partnerships that help caregiver students transition from education into meaningful employment opportunities.", "school", "school"]
 ];

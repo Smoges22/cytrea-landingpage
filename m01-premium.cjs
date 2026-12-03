@@ -2,7 +2,10 @@
 
 // Build-time presentation only. The approved page copy, links, forms, gallery
 // state and screenshot sources remain owned by their existing modules.
+const {hiringIcons} = require("./m01-hiring-icons.cjs");
 const paths = Object.freeze({
+  caregiver: hiringIcons.caregiver,
+  provider: hiringIcons.provider,
   profile: '<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M4 3h3M17 3h3"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M8 10.5h5M10.5 8v5"/>',
   message: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9.4 9.4 0 0 1-4-.9L3 21l1.9-5.5a9.4 9.4 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8 8 0 0 1 8 8v.5Z"/><path d="M8 10h9M8 14h6"/>',
@@ -24,8 +27,8 @@ const paths = Object.freeze({
 
 const articleMap = Object.freeze({
   index: {
-    "Put your experience to work": ["profile", "caregiver"],
-    "Make room for the right conversation": ["people", "provider"],
+    "Put your experience to work": ["caregiver", "caregiver"],
+    "Make room for the right conversation": ["provider", "provider"],
     "Vendor partners": ["store", "vendor"],
     "Training schools": ["school", "school"],
     "AFH Resource Center": ["book", "resource", "cta"]

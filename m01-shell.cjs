@@ -2,6 +2,7 @@
 
 // Shared M01 presentation only. Download availability remains in download-config.js.
 const site = require("./site-config.js");
+const {hiringIcons} = require("./m01-hiring-icons.cjs");
 const escape = value => String(value).replace(/[&<>"']/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[character]);
@@ -9,8 +10,8 @@ const icon = path => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" st
 const arrow = '<span aria-hidden="true">→</span>';
 const internalChevron = `<span class="m01-internal-chevron" aria-hidden="true">${icon('<path d="m9 5 7 7-7 7"/>')}</span>`;
 const links = [
-  {key:"caregivers", href:"/caregivers/", label:"Find work", title:"Find caregiver jobs", description:"Discover your next opportunity", path:'<path d="M3 10 12 3l9 7v10H3Z M9 20v-6h6v6"/>'},
-  {key:"providers", href:"/providers/", label:"Hire caregivers", title:"Hire caregivers", description:"Build your care team", path:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M16 11h6m-3-3v6"/>'},
+  {key:"caregivers", href:"/caregivers/", label:"Find work", title:"Find caregiver jobs", description:"Discover your next opportunity", path:hiringIcons.caregiver},
+  {key:"providers", href:"/providers/", label:"Hire caregivers", title:"Hire caregivers", description:"Build your care team", path:hiringIcons.provider},
   {key:"vendors", href:"/vendor-partners/", label:"Vendors", title:"Vendor partners", description:"Grow your business", path:'<path d="m3 9 2-6h14l2 6 M3 9v12h18V9 M3 9h18 M9 21v-7h6v7"/>'},
   {key:"schools", href:"/schools/", label:"Training schools", title:"Training schools", description:"Connect your graduates", path:'<path d="m2 10 10-5 10 5-10 5Z M6 12v6c4 3 8 3 12 0v-6 M22 10v7"/>'},
   {key:"resources", href:"/resources/", label:"Resources", title:"AFH Resource Center", description:"Knowledge and practical support", path:'<path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Z M12 6v15"/>'}
@@ -45,8 +46,8 @@ function footer() {
   const linkIcon = (path, tone) => `<span class="m01-footer-link-icon m01-footer-link-icon--${tone}">${icon(path)}</span>`;
   const link = (href, label, path, tone = "aqua") => `<a href="${href}">${linkIcon(path, tone)}<span>${label}</span></a>`;
   const paths = {
-    care: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',
-    team: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M16 3a4 4 0 0 1 0 8m6 10v-2a4 4 0 0 0-3-3.9"/><circle cx="9" cy="7" r="4"/>',
+    care: hiringIcons.caregiver,
+    team: hiringIcons.provider,
     vendor: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M3 12a24 24 0 0 0 18 0 M12 11v4"/>',
     school: '<path d="m2 9 10-5 10 5-10 5Z M6 11v6c4 3 8 3 12 0v-6 M22 9v8"/>',
     product: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4 M11 19h2"/>',
