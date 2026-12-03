@@ -13,6 +13,8 @@ const responsive = require("./m01-responsive-assets.cjs");
 const {excludedPaths, publicScreens} = require("./m01-public-screens.cjs");
 const {premiumCards} = require("./m01-premium.cjs");
 const {founderBody, founderHead} = require("./m01-founder.cjs");
+const {companyBody, companyHead} = require("./m01-company.cjs");
+const {decorateProductFrames} = require("./m01-device.cjs");
 const filename = process.argv[2] || path.join(__dirname, "../handoff-v0.5/Cytrea_V2_M01_Premium_Prototype_v0.5.html");
 const source = loadPrototype(filename);
 const views = Object.fromEntries([...source.matchAll(/<section\b(?=[^>]*data-screen)[^>]*\bid="([^\"]+)"/g)].map(match => [match[1], elementById(source, match[1])]));
@@ -43,8 +45,7 @@ gallery = gallery.replace(elementByClass(gallery, "page-opening"), "");
 product = append(product, `<div class="m01-existing-gallery">${gallery}<div class="wrap m01-more"><a class="button secondary" href="/showcase/">Explore the full showcase</a><a class="button secondary" href="/walkthrough/">Take the guided walkthrough</a></div></div>`);
 
 const partners = partnerPages({views, original: originals, elementById, mapLinks});
-let about = partners.about.replace(elementByClass(partners.about, "about-disclosure"), "");
-const bodies = {index: home, caregivers, providers, "vendor-partners": partners.vendors, schools: partners.schools, resources: partners.resources, about, product, "meet-the-founder": founderBody};
+const bodies = {index: home, caregivers, providers, "vendor-partners": partners.vendors, schools: partners.schools, resources: partners.resources, about: companyBody, product, "meet-the-founder": founderBody};
 const active = {index:"home", "vendor-partners":"vendors", showcase:"product", walkthrough:"product"};
 const schoolHead = `<title>Training School Partnerships | Cytrea</title><meta name="description" content="Connect your caregiver training school with Cytrea. Help graduates explore Adult Family Home opportunities through the existing app."><meta name="theme-color" content="#ffffff"><link rel="canonical" href="https://cytrea.com/schools/"><meta property="og:type" content="website"><meta property="og:site_name" content="Cytrea"><meta property="og:title" content="Training School Partnerships | Cytrea"><meta property="og:description" content="A practical next step for caregiver graduates and the schools that support them."><meta property="og:url" content="https://cytrea.com/schools/"><meta property="og:image" content="https://cytrea.com/images/social/cytrea-social-preview.png"><meta name="twitter:card" content="summary_large_image">`;
 
@@ -88,10 +89,11 @@ for (const file of [...files, "schools", "meet-the-founder"]) {
   let main = isNew ? `<main id="content" tabindex="-1">${customerCopy(bodies[file])}</main>` : retainCompatibleMain(file, elementById(prior, "content"));
   main = publicScreens(main);
   main = premiumCards(main, file);
+  main = decorateProductFrames(main, file);
   if (isNew || ["showcase", "walkthrough"].includes(file)) main = refineHeadingStops(main);
   if (!main) throw new Error(`Missing main: ${file}`);
   const front = file === "index" ? "" : prior?.match(/^---[\s\S]*?---\s*/)?.[0] || `---\nlayout: null\npermalink: /${file}/\nredirect_from: /${file}.html\n---\n`;
-  let head = prior ? prior.match(/<head>([\s\S]*?)<\/head>/i)[1] : `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${file === "meet-the-founder" ? founderHead : schoolHead}`;
+  let head = file === "about" ? `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${companyHead}` : prior ? prior.match(/<head>([\s\S]*?)<\/head>/i)[1] : `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${file === "meet-the-founder" ? founderHead : schoolHead}`;
   head = head.replace(/<link\b[^>]*(?:rel="(?:icon|preload|stylesheet)")[^>]*>/g, "").replace(/<script\b[^>]*src="[^\"]+"[^>]*><\/script>/g, "");
   if (file === "vendor-partners") {
     const description = "Explore services for Adult Family Homes, contact vendor partners directly, or apply to list your business with Cytrea.";
@@ -137,7 +139,7 @@ fs.writeFileSync(path.join(__dirname, "m01-critical.css"), `/* Scoped homepage d
 // Preserve the accepted shell CSS as a pinned input. Compile the reusable visual
 // addendum into the same stylesheet, avoiding another render-blocking request.
 const acceptedShellCss = execFileSync("git", ["show", "5f4238c6eb09ccd343b3284656aab5b58978567b:m01.css"], {cwd: __dirname, encoding: "utf8"});
-fs.writeFileSync(path.join(__dirname, "m01.css"), acceptedShellCss.replace(/\r\n/g, "\n") + "\n" + fs.readFileSync(path.join(__dirname, "m01-premium.css"), "utf8"));
+fs.writeFileSync(path.join(__dirname, "m01.css"), acceptedShellCss.replace(/\r\n/g, "\n") + "\n" + fs.readFileSync(path.join(__dirname, "m01-premium.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-device.css"), "utf8"));
 
 const manifest = JSON.parse(original("hosting-public-files.json"));
 manifest.routes.push("schools", "meet-the-founder");

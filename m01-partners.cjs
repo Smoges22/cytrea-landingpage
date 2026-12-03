@@ -57,12 +57,8 @@ function partnerPages({ views, original, elementById }) {
   }
   const resources = `<section class="screen" id="resources"><div class="plain-hero"><div class="wrap"><p class="eyebrow">AFH Resource Center</p><h1>Practical support for your next step.</h1><p class="lead">Prepare your profile, plan a clear job post or find help with your Cytrea account.</p><div class="actions"><a class="button primary" href="#resource-guidance">Read the getting-started guide</a><a class="button secondary" href="/support/">Contact support</a></div></div></div><div class="wrap block m01-resource-guidance" id="resource-guidance"><div class="section-heading"><div><p class="eyebrow">Before you begin</p><h2>A little preparation helps.</h2></div></div><div class="steps"><article><h3>Prepare a caregiver profile.</h3><p>Gather your work experience, availability, preferred work locations and credentials relevant to the roles you want. Add your information in the app, then review each job’s qualifications, schedule and pay before applying.</p><a class="text-link" href="/caregivers/">Caregiver guidance</a></article><article><h3>Make your opening clear.</h3><p>Describe the role, location, schedule, compensation and required qualifications. Review the information applicants share with you, confirm their credentials and complete your own screening before making a hiring decision.</p><a class="text-link" href="/providers/">Provider guidance</a></article><article><h3>Ask for account help safely.</h3><p>Use the help options below for profile, application or sign-in questions. Do not send passwords, credential documents or someone else’s private information through the website help form.</p><a class="text-link" href="/support/">Find support</a></article></div><p class="scope-note">Cytrea helps people connect. Providers remain responsible for screening and employment decisions. This app guidance is not legal, regulatory or clinical advice.</p></div>${retainedResources}</section>`;
 
-  // Preserve the approved first-person story and identity. The CTO directed
-  // omission of unconfirmed degree wording; do not replace it with new claims.
-  const degreeParagraph = "<p>My professional background combines healthcare and technology. I earned a bachelor's degree in Pharmacy and later completed a master's degree in Cybersecurity and Computer Engineering.</p>";
-  if (!views.about.includes(degreeParagraph)) throw new Error("Expected the approved founder paragraph for the scoped title omission.");
-  const about = views.about.replace(degreeParagraph, "<p>My professional background combines healthcare and technology.</p>");
-  return { vendors, schools, resources, about };
+  // Corporate and founder narratives now have separate approved source modules.
+  return { vendors, schools, resources };
 }
 
 module.exports = { partnerPages };

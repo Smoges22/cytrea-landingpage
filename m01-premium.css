@@ -167,3 +167,16 @@
 .m01-premium-footer .social-link img { width: 18px; height: 18px; filter: none; }
 .m01-premium-footer .social-link:hover, .m01-premium-footer .social-link:focus-visible { background: #355e71; border-color: #6b9ba9; }
 @media (max-width: 600px) { .m01-premium-footer::before { width: 140%; } .m01-premium-footer::after { width: 160%; } }
+
+/* Approved corporate/founder narrative layout; existing shared design retained. */
+.m01-company .m01-company-intro { max-width: 1120px; }
+.m01-company .m01-company-intro > p:not(.eyebrow) { max-width: 76ch; line-height: 1.85; }
+.m01-company .m01-company-intro p + p { margin-top: 16px; }
+.m01-company .m01-company-editorial { max-width: 1120px; }
+.m01-company .m01-company-editorial > p { max-width: 76ch; font-size: 1rem; line-height: 1.85; }
+.m01-company .m01-company-editorial > p + p { margin-top: 16px; }
+.m01-company .m01-company-values { list-style: none; margin: 0; padding: 0; }
+.m01-company .m01-company-next { margin-top: 24px; }
+.m01-founder .m01-founder-layout--narrative { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
+.m01-founder .m01-founder-layout--narrative .m01-founder-story { width: 100%; max-width: 72ch; margin-inline: auto; }
+.m01-founder .m01-founder-story .m01-card > p + p { margin-top: 0; }
