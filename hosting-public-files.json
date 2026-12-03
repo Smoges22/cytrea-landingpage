@@ -12,7 +12,8 @@
     "privacy",
     "terms",
     "delete-account",
-    "pricing"
+    "pricing",
+    "schools"
   ],
   "sourceFiles": [
     "CNAME",
@@ -30,7 +31,9 @@
     "forms.js",
     "images/branding/Cytrea-logo.png",
     "images/branding/app-store.svg",
+    "images/branding/cytrea-icon-web.png",
     "images/branding/cytrea-wordmark-trimmed.png",
+    "images/branding/cytrea-wordmark-web.png",
     "images/branding/google-play-badge.png",
     "images/branding/google-play.webp",
     "images/current-app/caregiver/caregiver-application-status.png",
@@ -74,6 +77,9 @@
     "images/web/provider/provider-onbording.webp",
     "images/web/provider/provider-review-applicants.webp",
     "index.html",
+    "m01-design.css",
+    "m01.css",
+    "m01.js",
     "payment-return/index.html",
     "pricing.html",
     "privacy.html",
@@ -81,6 +87,7 @@
     "providers.html",
     "resources.html",
     "robots.txt",
+    "schools.html",
     "showcase.html",
     "site-config.js",
     "sitemap.xml",

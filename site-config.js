@@ -1,5 +1,6 @@
 /* Website-only social / announcement configuration.
- * Add verified profile URLs, then run node sync-site.cjs for no-JS fallbacks.
+ * For M01, regenerate menu/footer fallbacks with:
+ * node build-m01.cjs <path-to-approved-v0.5.html>
  * Download availability remains owned by download-config.js. */
 (function (root, factory) {
   "use strict";
@@ -8,7 +9,14 @@
   else root.CYTREA_SITE = site;
 })(typeof window === "undefined" ? globalThis : window, function () {
   "use strict";
-  const SOCIAL_LINKS = Object.freeze({ facebook: "", instagram: "", linkedin: "", youtube: "", tiktok: "" });
+  // Owner-supplied destinations. Publication verification is a separate release check.
+  const SOCIAL_LINKS = Object.freeze({
+    facebook: "https://www.facebook.com/CytreaApp",
+    instagram: "https://www.instagram.com/cytreaconnect/",
+    linkedin: "",
+    youtube: "https://www.youtube.com/@Cytrea",
+    tiktok: ""
+  });
   const SITE_BANNER = Object.freeze({ enabled: false, kind: "public-launch" });
   const platforms = Object.freeze({
     facebook: { name: "Facebook", hosts: ["facebook.com", "www.facebook.com"], icon: "facebook" },
