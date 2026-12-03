@@ -3,6 +3,7 @@
 // Regenerate checked-in static HTML from the hash-pinned private v0.5 artifact.
 // No runtime dependency, network access, backend write or publication step.
 const fs = require("node:fs");
+const {execFileSync} = require("node:child_process");
 const {loadPrototype, elementById, elementByClass, mapLinks, original, path} = require("./m01-source.cjs");
 const shell = require("./m01-shell.cjs");
 const downloads = require("./download-config.js").resolve();
@@ -10,6 +11,8 @@ const {partnerPages} = require("./m01-partners.cjs");
 const {finishPages} = require("./m01-finish-pages.cjs");
 const responsive = require("./m01-responsive-assets.cjs");
 const {excludedPaths, publicScreens} = require("./m01-public-screens.cjs");
+const {premiumCards} = require("./m01-premium.cjs");
+const {founderBody, founderHead} = require("./m01-founder.cjs");
 const filename = process.argv[2] || path.join(__dirname, "../handoff-v0.5/Cytrea_V2_M01_Premium_Prototype_v0.5.html");
 const source = loadPrototype(filename);
 const views = Object.fromEntries([...source.matchAll(/<section\b(?=[^>]*data-screen)[^>]*\bid="([^\"]+)"/g)].map(match => [match[1], elementById(source, match[1])]));
@@ -41,7 +44,7 @@ product = append(product, `<div class="m01-existing-gallery">${gallery}<div clas
 
 const partners = partnerPages({views, original: originals, elementById, mapLinks});
 let about = partners.about.replace(elementByClass(partners.about, "about-disclosure"), "");
-const bodies = {index: home, caregivers, providers, "vendor-partners": partners.vendors, schools: partners.schools, resources: partners.resources, about, product};
+const bodies = {index: home, caregivers, providers, "vendor-partners": partners.vendors, schools: partners.schools, resources: partners.resources, about, product, "meet-the-founder": founderBody};
 const active = {index:"home", "vendor-partners":"vendors", showcase:"product", walkthrough:"product"};
 const schoolHead = `<title>Training School Partnerships | Cytrea</title><meta name="description" content="Connect your caregiver training school with Cytrea. Help graduates explore Adult Family Home opportunities through the existing app."><meta name="theme-color" content="#ffffff"><link rel="canonical" href="https://cytrea.com/schools/"><meta property="og:type" content="website"><meta property="og:site_name" content="Cytrea"><meta property="og:title" content="Training School Partnerships | Cytrea"><meta property="og:description" content="A practical next step for caregiver graduates and the schools that support them."><meta property="og:url" content="https://cytrea.com/schools/"><meta property="og:image" content="https://cytrea.com/images/social/cytrea-social-preview.png"><meta name="twitter:card" content="summary_large_image">`;
 
@@ -78,16 +81,17 @@ function refineHeadingStops(html) {
     open + text.replace(/([A-Za-z0-9’]+)\.(?=(?:<\/em>)?(?:<br\s*\/?>|\s*$))/g, '<span class="m01-heading-ending">$1<span class="m01-heading-stop">.</span></span>') + close);
 }
 
-for (const file of [...files, "schools"]) {
+for (const file of [...files, "schools", "meet-the-founder"]) {
   const prior = originals[`${file}.html`];
   const isNew = Boolean(bodies[file]);
   // Preserve legal/support main content, existing galleries and route front matter.
   let main = isNew ? `<main id="content" tabindex="-1">${customerCopy(bodies[file])}</main>` : retainCompatibleMain(file, elementById(prior, "content"));
   main = publicScreens(main);
+  main = premiumCards(main, file);
   if (isNew || ["showcase", "walkthrough"].includes(file)) main = refineHeadingStops(main);
   if (!main) throw new Error(`Missing main: ${file}`);
   const front = file === "index" ? "" : prior?.match(/^---[\s\S]*?---\s*/)?.[0] || `---\nlayout: null\npermalink: /${file}/\nredirect_from: /${file}.html\n---\n`;
-  let head = prior ? prior.match(/<head>([\s\S]*?)<\/head>/i)[1] : `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${schoolHead}`;
+  let head = prior ? prior.match(/<head>([\s\S]*?)<\/head>/i)[1] : `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${file === "meet-the-founder" ? founderHead : schoolHead}`;
   head = head.replace(/<link\b[^>]*(?:rel="(?:icon|preload|stylesheet)")[^>]*>/g, "").replace(/<script\b[^>]*src="[^\"]+"[^>]*><\/script>/g, "");
   if (file === "vendor-partners") {
     const description = "Explore services for Adult Family Homes, contact vendor partners directly, or apply to list your business with Cytrea.";
@@ -113,8 +117,8 @@ for (const file of [...files, "schools"]) {
   });
   fs.writeFileSync(path.join(__dirname, `${file}.html`), html);
 }
-// Owner restores the credit and requests the shared navy footer. Change only
-// that footer and its stylesheet; preserve the main and every return handler.
+// Apply the owner's shared footer standard and stylesheet only; preserve the
+// special return page's main and every accepted return handler.
 const paymentReturn = original("payment-return/index.html");
 if (!/<footer\b[\s\S]*?<\/footer>/.test(paymentReturn)) throw new Error("Expected the payment-return footer.");
 fs.writeFileSync(path.join(__dirname, "payment-return/index.html"), paymentReturn.replace(/<footer\b[\s\S]*?<\/footer>/, shell.footer()).replace("</head>", '<link rel="stylesheet" href="/m01.css">\n</head>'));
@@ -130,14 +134,19 @@ const lightboxCss = legacyCss.slice(lightboxStart, lightboxEnd);
 if (!lightboxCss.includes(".lightbox-canvas") || !fontFace) throw new Error("Required shared homepage styles are missing.");
 fs.writeFileSync(path.join(__dirname, "m01-critical.css"), `/* Scoped homepage dependencies extracted from existing styles; no theme rewrite. */\n${fontFace}\n:root{--color-text:#122d3d}img{display:block;max-width:100%;height:auto}\n${lightboxCss}\n`);
 
+// Preserve the accepted shell CSS as a pinned input. Compile the reusable visual
+// addendum into the same stylesheet, avoiding another render-blocking request.
+const acceptedShellCss = execFileSync("git", ["show", "5f4238c6eb09ccd343b3284656aab5b58978567b:m01.css"], {cwd: __dirname, encoding: "utf8"});
+fs.writeFileSync(path.join(__dirname, "m01.css"), acceptedShellCss.replace(/\r\n/g, "\n") + "\n" + fs.readFileSync(path.join(__dirname, "m01-premium.css"), "utf8"));
+
 const manifest = JSON.parse(original("hosting-public-files.json"));
-manifest.routes.push("schools");
-manifest.sourceFiles.push("schools.html", "m01-design.css", "m01.css", "m01.js");
+manifest.routes.push("schools", "meet-the-founder");
+manifest.sourceFiles.push("schools.html", "meet-the-founder.html", "m01-design.css", "m01.css", "m01.js");
 manifest.sourceFiles.push("images/branding/cytrea-wordmark-web.png", "images/branding/cytrea-icon-web.png");
 manifest.sourceFiles.push("m01-critical.css", ...responsive.assets.map(item => item.output));
 manifest.sourceFiles = manifest.sourceFiles.filter(file => !excludedPaths.includes(file));
 manifest.sourceFiles.sort();
 fs.writeFileSync(path.join(__dirname, "hosting-public-files.json"), JSON.stringify(manifest, null, 2) + "\n");
-const sitemap = original("sitemap.xml").replace("</urlset>", "  <url><loc>https://cytrea.com/schools/</loc></url>\n</urlset>");
+const sitemap = original("sitemap.xml").replace("</urlset>", "  <url><loc>https://cytrea.com/schools/</loc></url>\n  <url><loc>https://cytrea.com/meet-the-founder/</loc></url>\n</urlset>");
 fs.writeFileSync(path.join(__dirname, "sitemap.xml"), sitemap);
-console.log("Generated owner-approved M01 delta: photo-free public screens, shared footer, preserved return handlers.");
+console.log("Generated premium standard v1.0: reusable cards, shared footer and public founder route; accepted handlers preserved.");

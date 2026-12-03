@@ -94,7 +94,8 @@ async function main() {
     report.artifactSha256 = Object.fromEntries(actualFiles.map(file => [file, hash(fs.readFileSync(path.join(artifact, file)))]));
 
     const routes = ["/", ...manifest.routes.map(name => `/${name}/`), "/payment-return/"];
-    check("Expected 16 canonical routes are declared", routes.length === 16 && manifest.routes.length === 14 && new Set(routes).size === 16);
+    const canonicalCount = manifest.routes.includes("meet-the-founder") ? 17 : 16;
+    check(`Expected ${canonicalCount} canonical routes are declared`, routes.length === canonicalCount && manifest.routes.length === canonicalCount - 2 && new Set(routes).size === canonicalCount);
     server = createPreviewServer({ root: artifact, built: true });
     await new Promise((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
     const port = server.address().port;

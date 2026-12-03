@@ -39,14 +39,36 @@ function socialMarkup(menu = false) {
   return menu ? block : `<!-- cytrea-social:start -->${block}<!-- cytrea-social:end -->`;
 }
 
-function footerSocialMarkup() {
-  const tiktokComingSoon = site.SOCIAL_COMING_SOON.tiktok && !site.resolveSocial().some(item => item.key === "tiktok");
-  const placeholder = tiktokComingSoon ? '<div class="m01-social-placeholder m01-social-placeholder--tiktok" data-social-coming-soon="tiktok" role="img" aria-label="TikTok — coming soon"><span class="m01-placeholder-icon"><img src="/images/social-icons/tiktok.svg" width="24" height="24" alt="" aria-hidden="true" loading="lazy"></span><span class="m01-placeholder-label">Coming soon</span></div>' : "";
-  return `<div class="m01-footer-socials"><p class="footer-social-label">Follow Cytrea</p><div class="m01-social-icons">${socialMarkup()}${placeholder}</div></div>`;
-}
-
 function footer() {
-  return `<footer class="m01-footer"><div class="wrap"><div class="m01-footer-grid"><div class="m01-footer-brand">${brand("m01-footer-logo-plate")}<p class="m01-tagline">One Platform. More Opportunities.</p>${footerSocialMarkup()}</div><div class="m01-footer-group m01-footer-platform"><h2>Platform</h2><nav class="m01-footer-links" aria-label="Platform"><a href="/caregivers/">For caregivers</a><a href="/providers/">For providers</a><a href="/vendor-partners/">For vendors</a><a href="/schools/">For schools</a><a href="/product/">Product overview</a><a href="/showcase/">App screenshots</a><a href="/walkthrough/">Step-by-step guide</a></nav></div><div class="m01-footer-group m01-footer-company"><h2>Company</h2><nav class="m01-footer-links" aria-label="Company"><a href="/about/">About Cytrea</a><a href="/resources/">AFH Resource Center</a></nav><a class="button primary m01-footer-download" href="/#download">Get Cytrea ${arrow}</a></div><div class="m01-footer-group m01-footer-support"><h2>Support</h2><nav class="m01-footer-links" aria-label="Support and legal"><a href="/support/">Contact &amp; support</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a><a href="/delete-account/">Account deletion</a><a href="/pricing/">Access &amp; pricing</a></nav></div></div><div class="m01-footer-bottom"><p>© 2026 Cytrea LLC. All rights reserved.</p><p>Web Design by Sam</p></div></div></footer>`;
+  const heading = (id, label, path, tone) => `<h2 id="${id}" class="m01-footer-panel-title"><span class="m01-footer-heading-icon m01-footer-heading-icon--${tone}">${icon(path)}</span><span>${label}</span></h2>`;
+  const linkIcon = (path, tone) => `<span class="m01-footer-link-icon m01-footer-link-icon--${tone}">${icon(path)}</span>`;
+  const link = (href, label, path, tone = "aqua") => `<a href="${href}">${linkIcon(path, tone)}<span>${label}</span></a>`;
+  const paths = {
+    care: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',
+    team: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M16 3a4 4 0 0 1 0 8m6 10v-2a4 4 0 0 0-3-3.9"/><circle cx="9" cy="7" r="4"/>',
+    vendor: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M3 12a24 24 0 0 0 18 0 M12 11v4"/>',
+    school: '<path d="m2 9 10-5 10 5-10 5Z M6 11v6c4 3 8 3 12 0v-6 M22 9v8"/>',
+    product: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4 M11 19h2"/>',
+    gallery: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+    guide: '<path d="M4 4v16h16 M4 16h5v-5h5V6h6"/>',
+    company: '<path d="M4 21V5l8-3v19 M12 8h8v13 M2 21h20 M7 7v1m0 4v1m0 4v1m8-7v1m3-1v1m-3 4v1m3-1v1"/>',
+    founder: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>',
+    resource: '<path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Z M12 6v15"/>',
+    support: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m-3.6-9.2 3.6-3.6m-9.2 9.2-3.6 3.6"/>',
+    privacy: '<path d="M12 2 3 6v6c0 5 9 10 9 10s9-5 9-10V6Z m-4 10 3 3 5-6"/>',
+    terms: '<path d="M14 2H5v20h14V7Z M14 2v5h5 M8 12h8m-8 4h8"/>',
+    deletion: '<path d="M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7m4-7v7"/>',
+    pricing: '<path d="M20 13 12 21 2 11V2h9l9 9a1.4 1.4 0 0 1 0 2Z"/><circle cx="7" cy="7" r="1"/>',
+    download: '<path d="M12 3v12m-4-4 4 4 4-4 M4 16v5h16v-5"/>'
+  };
+  return `<footer class="m01-footer m01-premium-footer"><div class="wrap">
+<div class="m01-footer-brand-row">${brand("m01-footer-logo-plate")}<p class="m01-tagline">One Platform. More Opportunities.</p></div>
+<div class="m01-premium-footer-grid">
+<section class="m01-card m01-card--dark m01-footer-panel" aria-labelledby="footer-follow-title">${heading("footer-follow-title", "Follow Cytrea", '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M16 7h6m-3-3v6"/>', "aqua")}<p class="m01-footer-follow-copy">Follow Cytrea for platform updates.</p>${socialMarkup()}</section>
+<section class="m01-card m01-card--dark m01-footer-panel" aria-labelledby="footer-platform-title">${heading("footer-platform-title", "Platform", '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', "gold")}<nav class="m01-footer-links" aria-label="Platform">${link("/caregivers/", "For caregivers", paths.care, "aqua")}${link("/providers/", "For providers", paths.team, "gold")}${link("/vendor-partners/", "For vendors", paths.vendor, "aqua")}${link("/schools/", "For schools", paths.school, "gold")}${link("/product/", "Product overview", paths.product, "mint")}${link("/showcase/", "App screenshots", paths.gallery, "aqua")}${link("/walkthrough/", "Step-by-step guide", paths.guide, "gold")}</nav></section>
+<section class="m01-card m01-card--dark m01-footer-panel" aria-labelledby="footer-company-title">${heading("footer-company-title", "Company", paths.company, "aqua")}<nav class="m01-footer-links" aria-label="Company">${link("/about/", "About Cytrea", paths.company, "aqua")}${link("/meet-the-founder/", "Meet the Founder", paths.founder, "gold")}${link("/resources/", "AFH Resource Center", paths.resource, "mint")}</nav><a class="button primary m01-footer-download" href="/#download">${linkIcon(paths.download, "action")}<span>Get Cytrea</span>${arrow}</a></section>
+<section class="m01-card m01-card--dark m01-footer-panel" aria-labelledby="footer-support-title">${heading("footer-support-title", "Support", paths.support, "mint")}<nav class="m01-footer-links" aria-label="Support and legal">${link("/support/", "Contact &amp; support", paths.support, "aqua")}${link("/privacy/", "Privacy policy", paths.privacy, "mint")}${link("/terms/", "Terms of service", paths.terms, "gold")}${link("/delete-account/", "Account deletion", paths.deletion, "aqua")}${link("/pricing/", "Access &amp; pricing", paths.pricing, "gold")}</nav></section>
+</div><div class="m01-footer-bottom"><p>© 2026 Cytrea LLC. All rights reserved.</p></div></div></footer>`;
 }
 
 const assetsHead = '<script>document.documentElement.classList.add("m01-enhanced")</script>\n<link rel="icon" type="image/png" sizes="64x64" href="/images/branding/cytrea-icon-web.png">\n<link rel="preload" href="/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>\n<script src="/site-config.js" defer></script>\n<script src="/m01.js" defer></script>';

@@ -13,7 +13,8 @@
     "terms",
     "delete-account",
     "pricing",
-    "schools"
+    "schools",
+    "meet-the-founder"
   ],
   "sourceFiles": [
     "CNAME",
@@ -97,6 +98,7 @@
     "m01-design.css",
     "m01.css",
     "m01.js",
+    "meet-the-founder.html",
     "payment-return/index.html",
     "pricing.html",
     "privacy.html",

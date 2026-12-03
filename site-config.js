@@ -25,7 +25,8 @@
     youtube: true,
     tiktok: false
   });
-  const SOCIAL_COMING_SOON = Object.freeze({ tiktok: true });
+  // Premium UI Standard v1.0 supersedes the earlier placeholder instruction.
+  const SOCIAL_COMING_SOON = Object.freeze({ tiktok: false });
   const SITE_BANNER = Object.freeze({ enabled: false, kind: "public-launch" });
   const platforms = Object.freeze({
     facebook: { name: "Facebook", hosts: ["facebook.com", "www.facebook.com"], icon: "facebook" },
