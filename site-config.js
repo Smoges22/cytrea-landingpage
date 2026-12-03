@@ -29,10 +29,10 @@
   const SOCIAL_COMING_SOON = Object.freeze({ tiktok: false });
   const SITE_BANNER = Object.freeze({ enabled: false, kind: "public-launch" });
   const platforms = Object.freeze({
-    facebook: { name: "Facebook", hosts: ["facebook.com", "www.facebook.com"], icon: "facebook" },
-    instagram: { name: "Instagram", hosts: ["instagram.com", "www.instagram.com"], icon: "instagram" },
+    facebook: { name: "Facebook", hosts: ["facebook.com", "www.facebook.com"], icon: "facebook", footerIcon: "facebook" },
+    instagram: { name: "Instagram", hosts: ["instagram.com", "www.instagram.com"], icon: "instagram", footerIcon: "instagram" },
     linkedin: { name: "LinkedIn", hosts: ["linkedin.com", "www.linkedin.com"], monogram: "in" },
-    youtube: { name: "YouTube", hosts: ["youtube.com", "www.youtube.com"], icon: "youtube" },
+    youtube: { name: "YouTube", hosts: ["youtube.com", "www.youtube.com"], icon: "youtube", footerIcon: "youtube" },
     tiktok: { name: "TikTok", hosts: ["tiktok.com", "www.tiktok.com"], icon: "tiktok" }
   });
   function resolveSocial(links = SOCIAL_LINKS, verified = SOCIAL_VERIFIED) {
@@ -42,7 +42,7 @@
       try {
         const url = new URL(value);
         if (url.protocol !== "https:" || !platform.hosts.includes(url.hostname) || url.username || url.password || url.port || url.pathname === "/") return [];
-        return [{ key, name: platform.name, url: url.href, icon: platform.icon ? `/images/social-icons/${platform.icon}.svg` : "", monogram: platform.monogram || "" }];
+        return [{ key, name: platform.name, url: url.href, icon: platform.icon ? `/images/social-icons/${platform.icon}.svg` : "", footerIcon: platform.footerIcon ? `/images/social-icons/outline/${platform.footerIcon}.svg` : "", monogram: platform.monogram || "" }];
       } catch { return []; }
     });
   }

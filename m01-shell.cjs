@@ -34,13 +34,13 @@ function header(active = "home") {
 
 function socialMarkup(menu = false) {
   const social = site.resolveSocial();
-  const items = social.map(item => `<a class="social-link social-link--${item.key}" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="Cytrea on ${escape(item.name)} (opens in a new tab)">${item.icon ? `<img src="${escape(item.icon)}" width="24" height="24" alt="" aria-hidden="true" loading="lazy">` : `<span aria-hidden="true">${escape(item.monogram)}</span>`}</a>`).join("");
+  const items = social.map(item => `<a class="social-link social-link--${item.key}" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="Cytrea on ${escape(item.name)} (opens in a new tab)">${item.icon ? `<img src="${escape(!menu && item.footerIcon || item.icon)}" width="24" height="24" alt="" aria-hidden="true" loading="lazy">` : `<span aria-hidden="true">${escape(item.monogram)}</span>`}</a>`).join("");
   const block = `<div class="${menu ? "m01-menu-social" : "footer-social"}" ${menu ? "data-m01-social" : "data-social-links"} role="group" aria-label="Follow Cytrea"${social.length ? "" : " hidden"}>${social.length ? `${menu ? "" : '<p class="footer-social-label">Follow Cytrea</p>'}<div class="social-row">${items}</div>` : ""}</div>`;
   return menu ? block : `<!-- cytrea-social:start -->${block}<!-- cytrea-social:end -->`;
 }
 
 function footer() {
-  const heading = (id, label, path, tone) => `<h2 id="${id}" class="m01-footer-panel-title"><span class="m01-footer-heading-icon m01-footer-heading-icon--${tone}">${icon(path)}</span><span>${label}</span></h2>`;
+  const heading = (id, label, path, tone) => `<h2 id="${id}" class="m01-footer-panel-title">${path ? `<span class="m01-footer-heading-icon m01-footer-heading-icon--${tone}">${icon(path)}</span>` : ""}<span>${label}</span></h2>`;
   const linkIcon = (path, tone) => `<span class="m01-footer-link-icon m01-footer-link-icon--${tone}">${icon(path)}</span>`;
   const link = (href, label, path, tone = "aqua") => `<a href="${href}">${linkIcon(path, tone)}<span>${label}</span></a>`;
   const paths = {
@@ -62,9 +62,9 @@ function footer() {
     download: '<path d="M12 3v12m-4-4 4 4 4-4 M4 16v5h16v-5"/>'
   };
   return `<footer class="m01-footer m01-premium-footer"><div class="wrap">
-<div class="m01-footer-brand-row">${brand("m01-footer-logo-plate")}<p class="m01-tagline">One Platform. More Opportunities.</p></div>
+<div class="m01-footer-brand-row"><div class="m01-footer-brand-lockup"><a class="m01-footer-brand" href="/" aria-label="Cytrea home"><span class="m01-footer-symbol" aria-hidden="true"><img src="/images/branding/cytrea-wordmark-web.png" width="360" height="144" alt="" decoding="async"></span><span class="m01-footer-wordmark">Cytrea</span></a><p class="m01-tagline">One Platform. More Opportunities.</p></div></div>
 <div class="m01-premium-footer-grid">
-<section class="m01-card m01-card--dark m01-footer-panel" aria-labelledby="footer-follow-title">${heading("footer-follow-title", "Follow Cytrea", '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M16 7h6m-3-3v6"/>', "aqua")}<p class="m01-footer-follow-copy">Follow Cytrea for platform updates.</p>${socialMarkup()}</section>
+<section class="m01-card m01-card--dark m01-footer-panel" aria-labelledby="footer-follow-title">${heading("footer-follow-title", "Follow Cytrea", "", "aqua")}<p class="m01-footer-follow-copy">Stay connected with opportunities, resources and platform updates.</p>${socialMarkup()}</section>
 <section class="m01-card m01-card--dark m01-footer-panel" aria-labelledby="footer-platform-title">${heading("footer-platform-title", "Platform", '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', "gold")}<nav class="m01-footer-links" aria-label="Platform">${link("/caregivers/", "For caregivers", paths.care, "aqua")}${link("/providers/", "For providers", paths.team, "gold")}${link("/vendor-partners/", "For vendors", paths.vendor, "aqua")}${link("/schools/", "For schools", paths.school, "gold")}${link("/product/", "Product overview", paths.product, "mint")}${link("/showcase/", "App screenshots", paths.gallery, "aqua")}${link("/walkthrough/", "Step-by-step guide", paths.guide, "gold")}</nav></section>
 <section class="m01-card m01-card--dark m01-footer-panel" aria-labelledby="footer-company-title">${heading("footer-company-title", "Company", paths.company, "aqua")}<nav class="m01-footer-links" aria-label="Company">${link("/about/", "About Cytrea", paths.company, "aqua")}${link("/meet-the-founder/", "Meet the Founder", paths.founder, "gold")}${link("/resources/", "AFH Resource Center", paths.resource, "mint")}</nav><a class="button primary m01-footer-download" href="/#download">${linkIcon(paths.download, "action")}<span>Get Cytrea</span>${arrow}</a></section>
 <section class="m01-card m01-card--dark m01-footer-panel" aria-labelledby="footer-support-title">${heading("footer-support-title", "Support", paths.support, "mint")}<nav class="m01-footer-links" aria-label="Support and legal">${link("/support/", "Contact &amp; support", paths.support, "aqua")}${link("/privacy/", "Privacy policy", paths.privacy, "mint")}${link("/terms/", "Terms of service", paths.terms, "gold")}${link("/delete-account/", "Account deletion", paths.deletion, "aqua")}${link("/pricing/", "Access &amp; pricing", paths.pricing, "gold")}</nav></section>

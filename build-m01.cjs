@@ -144,6 +144,7 @@ manifest.routes.push("schools", "meet-the-founder");
 manifest.sourceFiles.push("schools.html", "meet-the-founder.html", "m01-design.css", "m01.css", "m01.js");
 manifest.sourceFiles.push("images/branding/cytrea-wordmark-web.png", "images/branding/cytrea-icon-web.png");
 manifest.sourceFiles.push("m01-critical.css", ...responsive.assets.map(item => item.output));
+manifest.sourceFiles.push("images/social-icons/outline/facebook.svg", "images/social-icons/outline/instagram.svg", "images/social-icons/outline/youtube.svg", "images/social-icons/outline/LICENSE.txt");
 manifest.sourceFiles = manifest.sourceFiles.filter(file => !excludedPaths.includes(file));
 manifest.sourceFiles.sort();
 fs.writeFileSync(path.join(__dirname, "hosting-public-files.json"), JSON.stringify(manifest, null, 2) + "\n");
