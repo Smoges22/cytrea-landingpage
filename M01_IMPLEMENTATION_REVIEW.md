@@ -1,5 +1,7 @@
 # Cytrea Website V2 — M01 implementation review
 
+Historical receipt for delivered c4672e0. The bounded successor and current acceptance are documented in `M01_FINISHING_REVIEW.md`; the original evidence remains retained for comparison.
+
 Prepared December 2, 2026 Pacific for Claude Phase B. Implementation only; no merge or public deployment authorized.
 
 ## Authority and source

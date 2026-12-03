@@ -127,3 +127,96 @@
   .m01-header *, .m01-footer .social-link { transition: none !important; animation: none !important; }
   .m01-enhanced .m01-nav, .m01-footer .social-link:hover, .m01-footer .social-link:focus-visible { transform: none; }
 }
+
+/* Targeted finishing: readable supporting copy and one consistent FAQ control. */
+.m01-approved .hero-copy h1, .m01-approved .role-hero h1, .m01-approved .plain-hero h1 { letter-spacing: -.04em; text-wrap: balance; }
+.m01-approved h2 { letter-spacing: -.035em; text-wrap: balance; }
+.m01-approved .eyebrow, .m01-approved .kicker, .m01-approved .small-label,
+.m01-approved .overline, .m01-approved .small, .m01-approved .proof-caption,
+.m01-approved .visual-caption, .m01-approved .visual-top, .m01-approved .visual-row small,
+.m01-approved .form-help, .m01-approved .founder-note,
+.m01-approved .results-status, .m01-approved .partner-category,
+.m01-approved .support-note, .m01-approved .image-caption { font-size: .875rem; }
+.m01-approved #vendor-directory .partner-row .partner-category { font-size: .875rem; }
+.m01-approved .visual-content > p { font-size: .9375rem; line-height: 1.65; }
+.m01-approved .visual-title { margin-bottom: 10px; }
+.m01-approved .visual-row strong { font-size: 1rem; }
+.m01-approved .visual-row small { margin-top: 4px; line-height: 1.6; }
+.m01-approved .hero-note { font-size: .875rem; line-height: 1.6; }
+.m01-phone figcaption { font-size: .875rem; }
+.m01-site .lightbox-controls button, .m01-site .lightbox-status { font-size: .875rem; }
+.m01-header .button, .m01-header .m01-get-app, .m01-nav-link,
+.m01-footer-links a, .m01-footer h2, .m01-footer .m01-footer-download,
+.m01-footer-bottom, .m01-footer .footer-social-label { font-size: .875rem; }
+.m01-header .m01-menu-heading, .m01-nav-copy small,
+.m01-menu-extra a, .m01-menu-footer p { font-size: .875rem; }
+.m01-menu-heading { letter-spacing: .07em; }
+.m01-header .m01-menu-heading span { font-size: inherit; color: inherit; }
+.m01-approved .partner-introduction-benefits { list-style: none; }
+.m01-approved .faqs details, .m01-approved .proof-faq details,
+.m01-approved .questions details { padding: 0 20px; border: 1px solid #d9e3e6; border-radius: 12px; background: #fff; box-shadow: none; }
+.m01-approved .faqs summary, .m01-approved .proof-faq summary,
+.m01-approved .questions summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 60px; padding: 16px 0; border-radius: 0; list-style: none; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+.m01-approved .faqs summary::-webkit-details-marker,
+.m01-approved .proof-faq summary::-webkit-details-marker,
+.m01-approved .questions summary::-webkit-details-marker { display: none; }
+.m01-approved .faqs summary::marker, .m01-approved .proof-faq summary::marker,
+.m01-approved .questions summary::marker { content: ""; }
+.m01-approved .faqs summary > span[aria-hidden="true"],
+.m01-approved .proof-faq summary > span[aria-hidden="true"] { display: none; }
+.m01-approved .faqs summary::after, .m01-approved .proof-faq summary::after,
+.m01-approved .questions summary::after { content: ""; position: static; width: 8px; height: 8px; flex: 0 0 8px; border-right: 2px solid #065d65; border-bottom: 2px solid #065d65; transform: rotate(45deg); margin: -4px 3px 0 0; transition: transform 160ms ease; }
+.m01-approved .faqs details[open] summary::after,
+.m01-approved .proof-faq details[open] summary::after,
+.m01-approved .questions details[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+.m01-approved .faqs details p, .m01-approved .proof-faq details p,
+.m01-approved .questions details > div { margin: 0; padding: 0 0 18px; font-size: 1rem; line-height: 1.7; }
+.m01-approved .faqs details p + p, .m01-approved .proof-faq details p + p { padding-top: 8px; }
+.m01-home-faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; align-items: start; }
+.m01-home-faq .proof-faq, .m01-home-faq .faqs { display: flex; flex-direction: column; gap: 12px; max-width: none; min-width: 0; }
+.m01-home-faq .section-heading { display: block; margin: 0; }
+.m01-home-faq .section-heading > p { margin-top: 18px; }
+.m01-role-faq > p, .m01-resource-guidance > p { margin-top: 16px; }
+.m01-founder-quote { margin: 24px 0; padding: 16px 20px; border-left: 4px solid #087e87; color: #122d3d; font-size: 1.1rem; line-height: 1.7; }
+.m01-founder-quote p { color: #122d3d; }
+.m01-founder-quote cite { display: block; margin-top: 12px; color: #536570; font-size: .875rem; font-style: normal; line-height: 1.6; }
+.m01-approved .faqs p a, .m01-approved .proof-faq p a { color: #065d65; text-decoration: underline; text-underline-offset: 3px; }
+.m01-resource-guidance .steps { margin-top: 28px; }
+.m01-resource-guidance .steps a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; color: #065d65; font-weight: 700; }
+.m01-approved #download, .m01-approved h1, .m01-approved h2,
+.m01-approved [id]:target, .m01-retained [id]:target { scroll-margin-top: 100px; }
+.m01-approved #download:focus-visible { outline: 3px solid #087e87; outline-offset: -6px; }
+.m01-hero-proof .m01-phone:only-child { width: min(100%, 250px); }
+.m01-phone figcaption a { display: inline; min-height: 0; color: #065d65; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Homepage-only device choices remain complete without the legacy stylesheet. */
+.m01-download { padding: clamp(40px, 6vw, 72px) 0; border-top: 1px solid #d9e3e6; background: #f1f7f7; }
+.m01-download > .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; align-items: center; }
+.m01-download h2 { max-width: 480px; }
+.m01-download p:not(.eyebrow) { margin-top: 16px; max-width: 500px; }
+.m01-download .download-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+.m01-download .download-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; min-height: 160px; padding: 20px; border: 1px solid #cddfe1; border-radius: 16px; color: #122d3d; background: #fff; text-decoration: none; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.m01-download .download-choice:hover { border-color: #087e87; box-shadow: 0 8px 24px #122d3d0f; }
+.m01-download .download-platform { display: flex; justify-content: space-between; gap: 10px; width: 100%; color: #065d65; font-size: .875rem; font-weight: 700; }
+.m01-download [data-store-badge] { display: flex; align-items: center; gap: 12px; min-height: 64px; max-width: 100%; }
+.m01-download img[data-store-artwork] { display: block; width: 156px; height: 52px; max-width: 100%; object-fit: contain; }
+.m01-download .store-control-copy { display: flex; flex-direction: column; gap: 4px; }
+.m01-download .download-choice[data-store-state="public"] [data-store-label] { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.m01-download .download-choice[data-store-state="early-access"] [data-store-badge] { padding: 10px 12px; border: 1px solid #31525b; border-radius: 12px; background: #123b48; }
+.m01-download .download-choice[data-store-state="early-access"] img[data-artwork-kind="mark"] { flex: 0 0 30px; width: 30px; height: 34px; }
+.m01-download [data-store-label] { font-size: .875rem; font-weight: 700; line-height: 1.4; }
+.m01-download [data-store-detail] { color: #e3f1f0; font-size: .875rem; line-height: 1.5; }
+.m01-download .download-choice[data-store-state="early-access"] [data-store-label] { color: #fff; }
+.m01-download .download-choice[data-store="android"][data-store-state="public"] img { width: 180px; height: 70px; }
+@media (max-width: 850px) {
+  .m01-enhanced .m01-nav:not(.is-open):not(.is-closing) { visibility: hidden; margin-top: 0; border-top-width: 0; }
+  .m01-header .m01-nav-copy small { font-size: .875rem; }
+  .m01-hero-proof .m01-phone:only-child { width: min(100%, 240px); }
+  .m01-home-faq, .m01-download > .wrap { grid-template-columns: 1fr; gap: 28px; }
+}
+@media (max-width: 560px) {
+  .m01-download .download-options { grid-template-columns: 1fr; }
+  .m01-download .download-choice { min-height: 0; padding: 20px; }
+  .m01-approved .faqs details, .m01-approved .proof-faq details,
+  .m01-approved .questions details { padding: 0 16px; }
+}

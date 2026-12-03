@@ -108,6 +108,23 @@
     closeMenu({immediate: true});
   }
 
+  function fragmentTarget(hash) {
+    if (!hash || hash === "#") return null;
+    try { return document.getElementById(decodeURIComponent(hash.slice(1))); }
+    catch { return null; }
+  }
+
+  function focusFragment(target, scroll = true) {
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.focus({preventScroll: true});
+    if (scroll) target.scrollIntoView({block: "start", behavior: reducedMotion.matches ? "auto" : "smooth"});
+  }
+
+  function focusArrivalFragment() {
+    const target = fragmentTarget(window.location.hash);
+    if (target) focusFragment(target, false);
+  }
+
   toggle.addEventListener("click", () => {
     if (state === "open") closeMenu();
     else openMenu();
@@ -124,18 +141,30 @@
   document.addEventListener("focusin", event => {
     if (state === "open" && !header.contains(event.target)) closeMenu();
   });
-  header.addEventListener("click", event => {
+  document.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
     const destination = new URL(link.href, window.location.href);
     const samePage = destination.origin === window.location.origin && destination.pathname === window.location.pathname && destination.search === window.location.search;
-    closeMenu();
-    if (samePage && (!destination.hash || destination.hash === window.location.hash)) {
+    if (header.contains(link)) closeMenu({immediate: true});
+    const target = samePage && fragmentTarget(destination.hash);
+    if (target) {
       event.preventDefault();
+      closeMenu({immediate: true});
+      if (destination.hash !== window.location.hash) {
+        window.history.pushState(null, "", destination.pathname + destination.search + destination.hash);
+      }
+      // Repeated activation must still scroll to the intended section.
+      focusFragment(target);
+    } else if (samePage && !destination.hash && header.contains(link)) {
+      event.preventDefault();
+      if (window.location.hash) window.history.pushState(null, "", destination.pathname + destination.search);
       const heading = document.querySelector("main h1, h1");
       if (heading) {
         if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
         heading.focus({preventScroll: true});
+        heading.scrollIntoView({block: "start", behavior: reducedMotion.matches ? "auto" : "smooth"});
       }
     }
   });
@@ -147,5 +176,8 @@
     if (state === "closing") closeMenu({immediate: true});
   });
   window.addEventListener("pagehide", cancelPending);
+  window.addEventListener("hashchange", focusArrivalFragment);
+  if (document.readyState === "complete") focusArrivalFragment();
+  else document.addEventListener("DOMContentLoaded", focusArrivalFragment, {once: true});
   synchronizeBreakpoint();
 })();

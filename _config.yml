@@ -42,6 +42,7 @@ exclude:
   - WARM_PREMIUM_REVIEW.md
   - WEBSITE_REVIEW.md
   - M01_IMPLEMENTATION_REVIEW.md
+  - M01_FINISHING_REVIEW.md
   - screenshot-copy.md
   - screenshot-plan.md
   - "**/README.md"

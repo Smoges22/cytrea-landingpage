@@ -9,13 +9,21 @@
   else root.CYTREA_SITE = site;
 })(typeof window === "undefined" ? globalThis : window, function () {
   "use strict";
-  // Owner-supplied destinations. Publication verification is a separate release check.
+  // Preserve owner-supplied destinations, but publish only independently verified
+  // accounts. Anonymous checks could not confirm these identities during M01.
   const SOCIAL_LINKS = Object.freeze({
     facebook: "https://www.facebook.com/CytreaApp",
     instagram: "https://www.instagram.com/cytreaconnect/",
     linkedin: "",
     youtube: "https://www.youtube.com/@Cytrea",
     tiktok: ""
+  });
+  const SOCIAL_VERIFIED = Object.freeze({
+    facebook: false,
+    instagram: false,
+    linkedin: false,
+    youtube: false,
+    tiktok: false
   });
   const SITE_BANNER = Object.freeze({ enabled: false, kind: "public-launch" });
   const platforms = Object.freeze({
@@ -25,10 +33,10 @@
     youtube: { name: "YouTube", hosts: ["youtube.com", "www.youtube.com"], icon: "youtube" },
     tiktok: { name: "TikTok", hosts: ["tiktok.com", "www.tiktok.com"], icon: "tiktok" }
   });
-  function resolveSocial(links = SOCIAL_LINKS) {
+  function resolveSocial(links = SOCIAL_LINKS, verified = SOCIAL_VERIFIED) {
     return Object.entries(platforms).flatMap(([key, platform]) => {
       const value = links[key];
-      if (typeof value !== "string" || !value.trim()) return [];
+      if (verified[key] !== true || typeof value !== "string" || !value.trim()) return [];
       try {
         const url = new URL(value);
         if (url.protocol !== "https:" || !platform.hosts.includes(url.hostname) || url.username || url.password || url.port || url.pathname === "/") return [];
@@ -40,5 +48,5 @@
     if (!banner.enabled || banner.kind !== "public-launch" || downloads?.apple.status !== "public" || downloads?.android.status !== "public") return null;
     return { text: "Cytrea is now available on the App Store and Google Play.", label: "Get Cytrea", href: "/#download" };
   }
-  return Object.freeze({ SOCIAL_LINKS, SITE_BANNER, resolveSocial, resolveBanner });
+  return Object.freeze({ SOCIAL_LINKS, SOCIAL_VERIFIED, SITE_BANNER, resolveSocial, resolveBanner });
 });

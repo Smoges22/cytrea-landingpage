@@ -7,13 +7,15 @@ const {loadPrototype, elementById, elementByClass, mapLinks, original, path} = r
 const shell = require("./m01-shell.cjs");
 const downloads = require("./download-config.js").resolve();
 const {partnerPages} = require("./m01-partners.cjs");
+const {finishPages} = require("./m01-finish-pages.cjs");
+const responsive = require("./m01-responsive-assets.cjs");
 const filename = process.argv[2] || path.join(__dirname, "../handoff-v0.5/Cytrea_V2_M01_Premium_Prototype_v0.5.html");
 const source = loadPrototype(filename);
 const views = Object.fromEntries([...source.matchAll(/<section\b(?=[^>]*data-screen)[^>]*\bid="([^\"]+)"/g)].map(match => [match[1], elementById(source, match[1])]));
 const files = ["index", "caregivers", "providers", "vendor-partners", "resources", "about", "product", "showcase", "walkthrough", "support", "privacy", "terms", "delete-account", "pricing"];
 const originals = Object.fromEntries(files.map(file => [`${file}.html`, original(`${file}.html`)]));
 
-const screen = (role, image, label, eager = false) => `<figure class="m01-phone screen-frame"><a href="/images/current-app/${role}/${image}.png" aria-label="Enlarge ${label.toLowerCase()} app screenshot"><img src="/images/web/${role}/${image}.webp" width="780" height="1691" alt="${label} in the Cytrea app" loading="${eager ? "eager" : "lazy"}"${eager ? ' fetchpriority="high"' : ""} decoding="async"></a><figcaption>${label} · Actual app screen</figcaption></figure>`;
+const screen = (role, image, label, eager = false) => `<figure class="m01-phone screen-frame"><a href="/images/current-app/${role}/${image}.png" aria-label="Enlarge: ${label} in the Cytrea app"><img src="/images/responsive/${role}/${image}-560.webp" srcset="/images/responsive/${role}/${image}-320.webp 320w, /images/responsive/${role}/${image}-560.webp 560w, /images/web/${role}/${image}.webp 780w" sizes="(max-width: 560px) 240px, 250px" width="780" height="1691" alt="${label} in the Cytrea app" loading="${eager ? "eager" : "lazy"}"${eager ? ' fetchpriority="high"' : ""} decoding="async"></a><figcaption>${label}.<br>Genuine app example. <span>Tap or select to enlarge.</span></figcaption></figure>`;
 const proof = (items, extra = "") => `<div class="m01-proof ${extra}" role="group" aria-label="Genuine Cytrea application screens">${items.join("")}</div>`;
 function replaceVisual(view, visual) {
   const old = elementByClass(view, "role-visual");
@@ -22,24 +24,15 @@ function replaceVisual(view, visual) {
 }
 function append(view, html) { return view.replace(/<\/section>\s*$/, `${html}</section>`); }
 
-let home = views.home.replace(elementByClass(views.home, "hero-art"), proof([
-  screen("caregiver", "caregiver-dashboard", "Caregiver dashboard", true),
-  screen("provider", "provider-dashboard", "Provider dashboard")
-], "m01-hero-proof"));
-const download = elementById(originals["index.html"], "download");
-home = append(home, `<span id="early-access" aria-hidden="true"></span>${download}`);
-let caregivers = replaceVisual(views.caregivers, proof([screen("caregiver", "caregiver-dashboard", "Caregiver dashboard", true)]));
-let providers = replaceVisual(views.providers, proof([screen("provider", "provider-dashboard", "Provider dashboard", true)]));
-caregivers = caregivers.replace('href="#download"', 'href="/#download?role=caregiver"').replace("This website preview does not list live vacancies.", "Explore current opportunities in the app.").replace("Not in M01.", "No.");
-providers = providers.replace('href="#download"', 'href="/#download?role=provider"').replace("Provider access and hiring terms must reflect the currently authorized launch configuration.", "Providers can get started during the current free launch period.").replace("This design does not activate pricing, checkout or subscriptions.", "");
-// Query precedes the fragment so existing role-context handling remains compatible.
-caregivers = caregivers.replace('/#download?role=caregiver', '/?role=caregiver#download').replace('href="#product"', 'href="/product/?role=caregiver"');
-providers = providers.replace('/#download?role=provider', '/?role=provider#download').replace('href="#product"', 'href="/product/?role=provider"');
+const finished = finishPages({views, original:originals, elementById, screen, proof, downloads});
+const {home, caregivers, providers} = finished;
 let product = replaceVisual(views.product, proof([
-  screen("caregiver", "caregiver-application-status", "Caregiver applications", true),
-  screen("provider", "provider-dashboard", "Provider dashboard")
+  screen("caregiver", "caregiver-application-status", "Follow your applications", true)
 ]));
-product = product.replace("This private design uses illustrations, not actual screenshots.", "Explore genuine app screens and a step-by-step walkthrough.");
+product = product.replace("Explore how Cytrea’s supported mobile workflows fit together. This private design uses illustrations, not actual screenshots.", finished.productLead);
+// Keep the real interactive gallery; remove the repeated text-only role/workflow blocks.
+const productHero = elementByClass(product, "role-hero");
+product = `<section class="screen" id="product">${productHero}</section>`;
 const oldProduct = elementById(originals["product.html"], "content");
 let gallery = oldProduct.replace(/^<main\b[^>]*>/, "").replace(/<\/main>\s*$/, "");
 gallery = gallery.replace(elementByClass(gallery, "page-opening"), "");
@@ -75,7 +68,7 @@ function retainCompatibleMain(file, html) {
   // Keep its original asset for history, but use an accurate informational panel
   // in the messaging chapter instead of publishing that stale product claim.
   return html.replace(/<figure class="app-mockup [^\"]*">(?:(?!<figure)[\s\S])*?live-messaging\.png[\s\S]*?<\/figure>/g,
-    '<aside class="m01-conversation-note"><p class="overline">Direct conversations</p><h3>Discuss the next step in the app.</h3><p>Caregivers and providers can talk about the role, schedule and expectations through the supported hiring workflow. Keep personal contact information private until you choose to share it.</p><p>Cytrea is free for caregivers. No mandatory provider fees apply during the approved launch period.</p><a class="quiet-link" href="/#download">Get Cytrea <span aria-hidden="true">→</span></a></aside>')
+    '<aside class="m01-conversation-note"><p class="overline">Direct conversations</p><h3>Discuss the next step in the app.</h3><p>Caregivers and providers can talk about the role, schedule and expectations in the Cytrea app. Keep personal contact information private until you choose to share it.</p><p>Cytrea is free for caregivers. No mandatory provider fees apply during the current free launch period.</p><a class="quiet-link" href="/#download">Get Cytrea <span aria-hidden="true">→</span></a></aside>')
     .replace('Start a conversation to discuss the role; this example shows the caregiver side of the chat.', 'Start a conversation to discuss the role, schedule and next step.');
 }
 
@@ -88,7 +81,7 @@ for (const file of [...files, "schools"]) {
   const front = file === "index" ? "" : prior?.match(/^---[\s\S]*?---\s*/)?.[0] || `---\nlayout: null\npermalink: /${file}/\nredirect_from: /${file}.html\n---\n`;
   let head = prior ? prior.match(/<head>([\s\S]*?)<\/head>/i)[1] : `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${schoolHead}`;
   head = head.replace(/<link\b[^>]*(?:rel="(?:icon|preload|stylesheet)")[^>]*>/g, "").replace(/<script\b[^>]*src="[^\"]+"[^>]*><\/script>/g, "");
-  const styles = ["cytrea.css", "experiences.css", ...(isNew ? ["m01-design.css"] : []), "m01.css"].map(css => `<link rel="stylesheet" href="/${css}">`).join("\n");
+  const styles = [...(file === "index" ? ["m01-critical.css"] : ["cytrea.css", "experiences.css"]), ...(isNew ? ["m01-design.css"] : []), "m01.css"].map(css => `<link rel="stylesheet" href="/${css}">`).join("\n");
   const hasForms = ["resources", "vendor-partners"].includes(file);
   const scripts = ["download-config.js", ...(hasForms ? ["form-config.js"] : []), "cytrea.js", "experiences.js", ...(hasForms ? ["forms.js"] : []), ...(file === "vendor-partners" ? ["vendor-intake.js"] : [])].map(js => `<script src="/${js}" defer></script>`).join("\n");
   let html = `${front}<!doctype html>\n<html lang="en"><head>${head.trim()}\n${shell.assetsHead}\n${styles}\n${scripts}\n</head><body class="m01-site${isNew ? " m01-approved" : " m01-retained"}"><a class="skip-link" href="#content">Skip to content</a>${shell.header(active[file] || file)}${main}${shell.footer()}</body></html>\n`;
@@ -100,16 +93,38 @@ for (const file of [...files, "schools"]) {
   // Without whitespace, speech-control label matching joins separate words.
   html = html.replace(/(<a\b(?=[^>]*class="download-choice")[^>]*>)([\s\S]*?)(<\/a>)/g, (_, open, body, close) =>
     open + body.replace(/<\/span><span/g, "</span> <span").replace(/<\/strong><span/g, "</strong> <span") + close);
+  html = html.replace(/<img\b[^>]*\bsrc="\/images\/web\/([^\"]+)\.webp"[^>]*>/g, tag => {
+    if (tag.includes("srcset=")) return tag;
+    const image = tag.match(/src="\/images\/web\/([^\"]+)\.webp"/)[1];
+    return tag.replace(' src=', ` srcset="/images/responsive/${image}-320.webp 320w, /images/responsive/${image}-560.webp 560w, /images/web/${image}.webp 780w" sizes="(max-width: 560px) 280px, (max-width: 1000px) 240px, 320px" src=`);
+  });
   fs.writeFileSync(path.join(__dirname, `${file}.html`), html);
 }
+// Remove the public design credit on the special return page as explicitly
+// ordered; retain every other byte/handler of its accepted static handoff.
+const paymentReturn = original("payment-return/index.html");
+const credit = /<a class="footer-attribution"[^>]*>Web design by Sam<\/a>/;
+if (!credit.test(paymentReturn)) throw new Error("Expected the isolated payment-return credit.");
+fs.writeFileSync(path.join(__dirname, "payment-return/index.html"), paymentReturn.replace(credit, ""));
 fs.writeFileSync(path.join(__dirname, "m01-design.css"), "/* Approved v0.5 design tokens and composition; original source SHA-256 pinned in m01-source.cjs. */\n" + [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(match => match[1]).join("\n"));
+// Home needs the approved composition, shared shell and screenshot dialog only.
+// Extract these existing functional styles instead of loading 127KB of unused
+// legacy page/gallery CSS on its critical path. Other routes keep their layers.
+const legacyCss = original("cytrea.css");
+const fontFace = legacyCss.match(/@font-face\s*\{[\s\S]*?\}/)[0];
+const lightboxStart = legacyCss.indexOf("/* Native modal enhancement;");
+const lightboxEnd = legacyCss.indexOf("\n}", legacyCss.indexOf("@media (max-width: 600px)", lightboxStart)) + 2;
+const lightboxCss = legacyCss.slice(lightboxStart, lightboxEnd);
+if (!lightboxCss.includes(".lightbox-canvas") || !fontFace) throw new Error("Required shared homepage styles are missing.");
+fs.writeFileSync(path.join(__dirname, "m01-critical.css"), `/* Scoped homepage dependencies extracted from existing styles; no theme rewrite. */\n${fontFace}\n:root{--color-text:#122d3d}img{display:block;max-width:100%;height:auto}\n${lightboxCss}\n`);
 
 const manifest = JSON.parse(original("hosting-public-files.json"));
 manifest.routes.push("schools");
 manifest.sourceFiles.push("schools.html", "m01-design.css", "m01.css", "m01.js");
 manifest.sourceFiles.push("images/branding/cytrea-wordmark-web.png", "images/branding/cytrea-icon-web.png");
+manifest.sourceFiles.push("m01-critical.css", ...responsive.assets.map(item => item.output));
 manifest.sourceFiles.sort();
 fs.writeFileSync(path.join(__dirname, "hosting-public-files.json"), JSON.stringify(manifest, null, 2) + "\n");
 const sitemap = original("sitemap.xml").replace("</urlset>", "  <url><loc>https://cytrea.com/schools/</loc></url>\n</urlset>");
 fs.writeFileSync(path.join(__dirname, "sitemap.xml"), sitemap);
-console.log("Generated M01 from verified v0.5: 8 approved experiences, 7 retained compatibility pages; no payment-return change.");
+console.log("Generated M01 finishing: approved composition, retained contracts; payment-return changes only the public footer credit.");

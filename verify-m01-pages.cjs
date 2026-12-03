@@ -10,8 +10,8 @@ const { createPreviewServer } = require("./preview-server.js");
 const manifest = require("./hosting-public-files.json");
 
 const root = __dirname;
-const artifact = path.join(root, ".verification", "m01", "jekyll-site");
-const reportFile = path.join(root, ".verification", "m01", "pages-report.json");
+const artifact = path.resolve(process.env.CYTREA_PAGES_SITE || path.join(root, ".verification", "m01", "jekyll-site"));
+const reportFile = path.resolve(process.env.CYTREA_PAGES_REPORT || path.join(root, ".verification", "m01", "pages-report.json"));
 const hash = value => crypto.createHash("sha256").update(value).digest("hex");
 const normalize = value => value.replace(/\r\n/g, "\n").trim();
 const read = file => fs.readFileSync(file, "utf8");
@@ -70,7 +70,7 @@ async function main() {
     schemaVersion: 1,
     checkedAtUtc: new Date().toISOString(),
     scope: "Final local Jekyll artifact and loopback GET responses; no browser/script execution, external requests, credentials or submissions.",
-    artifact: ".verification/m01/jekyll-site",
+    artifact: path.relative(root, artifact).replace(/\\/g, "/"),
     checks,
     limitations: [
       "No production deployment or live hosting behavior is certified.",
@@ -169,7 +169,7 @@ async function main() {
     const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort();
     const expectedSitemap = routes.filter(route => route !== "/payment-return/").map(route => `https://cytrea.com${route}`).sort();
     check("Sitemap includes real public pages and schools, excludes payment return", JSON.stringify(sitemapUrls) === JSON.stringify(expectedSitemap));
-    for (const denied of ["/verify-m01-pages.cjs", "/m01-source.cjs", "/preview-server.js", "/hosting-public-files.json", "/M01_IMPLEMENTATION_REVIEW.md", "/.verification/m01/pages-report.json", "/.env", "/apps-script/vendor-intake.gs"]) {
+    for (const denied of ["/verify-m01-pages.cjs", "/m01-source.cjs", "/m01-finish-pages.cjs", "/m01-responsive-assets.cjs", "/preview-server.js", "/hosting-public-files.json", "/M01_IMPLEMENTATION_REVIEW.md", "/M01_FINISHING_REVIEW.md", "/.verification/m01/pages-report.json", "/.env", "/apps-script/vendor-intake.gs"]) {
       const result = await get(port, denied);
       check(`${denied} is excluded from the public preview`, result.status === 404, { status: result.status });
     }
@@ -181,7 +181,7 @@ async function main() {
     report.pass = report.summary.failed === 0;
     fs.mkdirSync(path.dirname(reportFile), { recursive: true });
     fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + "\n");
-    console.log(JSON.stringify({ report: ".verification/m01/pages-report.json", ...report.summary, pass: report.pass }));
+    console.log(JSON.stringify({ report: path.relative(root, reportFile).replace(/\\/g, "/"), ...report.summary, pass: report.pass }));
     if (!report.pass) process.exitCode = 1;
   }
 }
