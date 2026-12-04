@@ -74,6 +74,11 @@ async function inspectViewport(page, width, height) {
     const explore = document.querySelector(".m01-explore-toggle");
     const nav = document.getElementById("m01-nav");
     const panel = document.getElementById("m01-explore-panel");
+    const footer = document.querySelector(".m01-premium-footer");
+    const wordmark = element => getComputedStyle(element.querySelector(".m01-footer-wordmark"));
+    const symbolWidth = element => element.querySelector(".m01-footer-symbol").getBoundingClientRect().width;
+    const symbolScale = symbolWidth(header) / symbolWidth(footer);
+    const typeScale = parseFloat(wordmark(header).fontSize) / parseFloat(wordmark(footer).fontSize);
     const targets = [...header.querySelectorAll("a, button")].filter(item => item.getClientRects().length).map(item => ({label: item.getAttribute("aria-label") || item.textContent.trim(), width: item.getBoundingClientRect().width, height: item.getBoundingClientRect().height}));
     return {
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
@@ -89,7 +94,11 @@ async function inspectViewport(page, width, height) {
       barColor: getComputedStyle(header.querySelector(".m01-head")).backgroundColor,
       ctaColor: getComputedStyle(header.querySelector(".m01-get-app")).backgroundColor,
       wordmarkColor: getComputedStyle(header.querySelector(".m01-footer-wordmark")).color,
-      brandBackground: getComputedStyle(header.querySelector(".m01-footer-brand")).backgroundColor
+      brandBackground: getComputedStyle(header.querySelector(".m01-footer-brand")).backgroundColor,
+      brandScale: {symbol: symbolScale, lettering: typeScale},
+      brandProportionsMatch: Math.abs(symbolScale - typeScale) < .001 &&
+        wordmark(header).fontFamily === wordmark(footer).fontFamily &&
+        wordmark(header).fontWeight === wordmark(footer).fontWeight
     };
   });
   check(`${width}px closed state has no horizontal overflow`, !closed.overflow, closed);
@@ -101,6 +110,7 @@ async function inspectViewport(page, width, height) {
     closed.barColor === "rgb(18, 45, 61)" && closed.ctaColor === "rgb(226, 185, 120)" &&
     closed.wordmarkColor === "rgb(255, 255, 255)" && closed.brandBackground === "rgba(0, 0, 0, 0)" &&
     symbolLoads && await brand.getAttribute("href") === "/");
+  check(`${width}px navbar logo retains the footer lockup proportions`, closed.brandProportionsMatch, closed.brandScale);
   if (mobile) {
     check(`${width}px initializes as a closed mobile disclosure`, closed.menuVisible && closed.navHidden && closed.menuExpanded === "false", closed);
     await page.locator(".m01-menu-toggle").focus();
@@ -119,6 +129,7 @@ async function inspectViewport(page, width, height) {
         social: social.map(item => item.href),
         scrollable: nav.scrollHeight > nav.clientHeight,
         overflowY: getComputedStyle(nav).overflowY,
+        dividerWidth: getComputedStyle(nav).borderTopWidth,
         tagline: nav.querySelector(".m01-mobile-menu-footer > p")?.textContent.trim(),
         surface: getComputedStyle(nav.querySelector(".m01-explore-surface")).backgroundColor,
         card: getComputedStyle(cards[0]).backgroundColor,
@@ -127,6 +138,7 @@ async function inspectViewport(page, width, height) {
     });
     check(`${width}px expanded menu exposes complete navigation`, opened.expanded === "true" && opened.cards === 7 && opened.company === 3 && opened.social.length === 3 && opened.tagline === "One Platform. More Opportunities.", opened);
     check(`${width}px mobile disclosure keeps navy surfaces and no blur`, opened.surface === "rgb(18, 45, 61)" && opened.card === "rgb(28, 60, 76)" && opened.backdrop === "none", opened);
+    check(`${width}px open mobile disclosure has no divider above the panel`, opened.dividerWidth === "0px");
     check(`${width}px expanded menu has no horizontal overflow`, !opened.overflow, opened);
     check(`${width}px expanded menu has one visible current-page destination`, await visibleAriaCurrent(page) === 1, {count: await visibleAriaCurrent(page)});
     if (width <= 390) check(`${width}px tall menu remains scrollable`, opened.scrollable && ["auto", "scroll"].includes(opened.overflowY), opened);
