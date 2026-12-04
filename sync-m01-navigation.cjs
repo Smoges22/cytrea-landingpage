@@ -20,11 +20,12 @@ for (const file of pages) {
 }
 
 const bundled = path.join(root, "m01.css");
-const navigation = fs.readFileSync(path.join(root, "m01-navigation.css"), "utf8").trimEnd();
-const current = fs.readFileSync(bundled, "utf8");
-const marker = "/* Owner-approved premium navigation.";
-const base = current.includes(marker) ? current.slice(0, current.indexOf(marker)).trimEnd() : current.trimEnd();
-fs.writeFileSync(bundled, `${base}\n\n${navigation}\n`);
+const current = fs.readFileSync(bundled, "utf8").replace(/\r\n/g, "\n");
+const premiumStart = current.indexOf("/* Owner-approved Cytrea Premium UI Standard v1.0.");
+if (premiumStart < 0) throw new Error("Shared M01 stylesheet marker missing.");
+const components = ["m01-premium.css", "m01-device.css", "m01-navigation.css"]
+  .map(file => fs.readFileSync(path.join(root, file), "utf8").replace(/\r\n/g, "\n").trimEnd());
+fs.writeFileSync(bundled, current.slice(0, premiumStart) + components.join("\n\n") + "\n");
 
 const manifestFile = path.join(root, "hosting-public-files.json");
 const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));

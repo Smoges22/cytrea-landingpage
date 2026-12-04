@@ -10,19 +10,21 @@ const {createPreviewServer} = require("./preview-server.js");
 
 const root = __dirname;
 const baseline = "ab6c404272c3c3e02d94ca55f993f0ed5e57845a";
+const navigationBaseline = "edc868c233535ee2352c919be447cdd7ea197599";
 const output = path.join(root, ".verification", "premium-navigation");
 const axePath = "C:/Users/samue/Documents/GitHub/cytrea-landingpage/.verification/production-acceptance/lighthouse-runtime/node_modules/axe-core/axe.min.js";
 const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const pages = fs.readdirSync(root).filter(file => file.endsWith(".html"));
 const routes = ["/", "/caregivers/", "/providers/", "/vendor-partners/", "/schools/", "/resources/", "/product/", "/about/", "/meet-the-founder/", "/support/", "/privacy/", "/terms/", "/delete-account/", "/pricing/", "/showcase/", "/walkthrough/"];
 const checks = [];
-const report = {baseline, checks, screenshots: [], responsive: [], performance: {}, limitations: ["Local synthetic browser evidence is not physical-device or assistive-technology certification.", "Performance comparison covers changed navigation assets, not production Core Web Vitals."]};
+const report = {baseline, navigationBaseline, checks, screenshots: [], responsive: [], performance: {}, limitations: ["Local synthetic browser evidence is not physical-device or assistive-technology certification.", "Performance comparison covers changed navigation assets, not production Core Web Vitals."]};
 const check = (name, pass, details = {}) => checks.push({name, pass: !!pass, ...details});
 const git = args => execFileSync("git", args, {cwd: root, encoding: "utf8", maxBuffer: 20 * 1024 * 1024});
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
 const normalize = value => value.replace(/\r\n/g, "\n");
 const stripHeader = html => html.replace(/<header class="m01-header">[\s\S]*?<\/header>/, "<header-frozen/>");
 const headerOf = html => html.match(/<header class="m01-header">[\s\S]*?<\/header>/)?.[0] || "";
+const lockupOf = html => html.match(/<a class="m01-footer-brand"[^>]*>[\s\S]*?<\/a>/)?.[0];
 
 function staticChecks() {
   check("Exact accepted baseline resolves", git(["rev-parse", baseline]).trim() === baseline);
@@ -31,15 +33,24 @@ function staticChecks() {
     const after = read(file);
     check(`${file} changes only the shared header`, stripHeader(normalize(after)) === stripHeader(normalize(before)));
     const header = headerOf(after);
+    const previousHeader = headerOf(git(["show", `${navigationBaseline}:${file}`]));
+    const lockup = lockupOf(header);
+    const previous = /<a class="m01-brand m01-brand--plate"[^>]*>[\s\S]*?<\/a>/;
+    check(`${file} shares the exact footer lockup; other header markup is unchanged`,
+      !!lockup && lockup === lockupOf(after.slice(after.indexOf("<footer "))) &&
+      normalize(header.replace(`<div class="m01-nav-brand">${lockup}</div>`, "<brand/>")) === previousHeader.replace(previous, "<brand/>"));
     check(`${file} contains one premium navigation contract`, (after.match(/<header class="m01-header">/g) || []).length === 1 && (header.match(/id="m01-nav"/g) || []).length === 1 && (header.match(/id="m01-explore-panel"/g) || []).length === 1 && (header.match(/class="m01-explore-card/g) || []).length === 7);
   }
   for (const file of ["CNAME", "download-config.js", "form-config.js", "forms.js", "vendor-intake.js", "payment-return/index.html"]) {
     check(`Protected file unchanged: ${file}`, git(["hash-object", "--path=" + file, file]).trim() === git(["rev-parse", `${baseline}:${file}`]).trim());
   }
+  for (const file of ["m01.js", "preview-server.js", "hosting-public-files.json"]) {
+    check(`Preserved navigation runtime or hosting file: ${file}`, git(["hash-object", "--path=" + file, file]).trim() === git(["rev-parse", `${navigationBaseline}:${file}`]).trim());
+  }
   const currentCss = fs.readFileSync(path.join(root, "m01.css"));
-  const baselineCss = Buffer.from(git(["show", `${baseline}:m01.css`]));
+  const baselineCss = Buffer.from(git(["show", `${navigationBaseline}:m01.css`]));
   const currentJs = fs.readFileSync(path.join(root, "m01.js"));
-  const baselineJs = Buffer.from(git(["show", `${baseline}:m01.js`]));
+  const baselineJs = Buffer.from(git(["show", `${navigationBaseline}:m01.js`]));
   report.performance = {
     newDependencies: 0,
     newRuntimeRequests: 0,
@@ -74,12 +85,22 @@ async function inspectViewport(page, width, height) {
       minTarget: Math.min(...targets.map(item => Math.min(item.width, item.height))),
       undersized: targets.filter(item => item.width < 44 || item.height < 44),
       headerBottom: header.getBoundingClientRect().bottom,
-      headingTop: document.querySelector("main h1").getBoundingClientRect().top
+      headingTop: document.querySelector("main h1").getBoundingClientRect().top,
+      barColor: getComputedStyle(header.querySelector(".m01-head")).backgroundColor,
+      ctaColor: getComputedStyle(header.querySelector(".m01-get-app")).backgroundColor,
+      wordmarkColor: getComputedStyle(header.querySelector(".m01-footer-wordmark")).color,
+      brandBackground: getComputedStyle(header.querySelector(".m01-footer-brand")).backgroundColor
     };
   });
   check(`${width}px closed state has no horizontal overflow`, !closed.overflow, closed);
   check(`${width}px visible targets are at least 44px`, !closed.undersized.length, {undersized: closed.undersized});
   check(`${width}px header does not cover the page heading`, closed.headingTop >= closed.headerBottom - 1, {headerBottom: closed.headerBottom, headingTop: closed.headingTop});
+  const brand = page.locator(".m01-header").getByRole("link", {name: "Cytrea home", exact: true});
+  const symbolLoads = await brand.locator("img").evaluate(img => img.complete && img.naturalWidth > 0);
+  check(`${width}px retains the navy bar and gold CTA with an accessible white brand lockup`,
+    closed.barColor === "rgb(18, 45, 61)" && closed.ctaColor === "rgb(226, 185, 120)" &&
+    closed.wordmarkColor === "rgb(255, 255, 255)" && closed.brandBackground === "rgba(0, 0, 0, 0)" &&
+    symbolLoads && await brand.getAttribute("href") === "/");
   if (mobile) {
     check(`${width}px initializes as a closed mobile disclosure`, closed.menuVisible && closed.navHidden && closed.menuExpanded === "false", closed);
     await page.locator(".m01-menu-toggle").focus();
@@ -98,10 +119,14 @@ async function inspectViewport(page, width, height) {
         social: social.map(item => item.href),
         scrollable: nav.scrollHeight > nav.clientHeight,
         overflowY: getComputedStyle(nav).overflowY,
-        tagline: nav.querySelector(".m01-mobile-menu-footer > p")?.textContent.trim()
+        tagline: nav.querySelector(".m01-mobile-menu-footer > p")?.textContent.trim(),
+        surface: getComputedStyle(nav.querySelector(".m01-explore-surface")).backgroundColor,
+        card: getComputedStyle(cards[0]).backgroundColor,
+        backdrop: getComputedStyle(nav.querySelector(".m01-explore-surface")).backdropFilter
       };
     });
     check(`${width}px expanded menu exposes complete navigation`, opened.expanded === "true" && opened.cards === 7 && opened.company === 3 && opened.social.length === 3 && opened.tagline === "One Platform. More Opportunities.", opened);
+    check(`${width}px mobile disclosure keeps navy surfaces and no blur`, opened.surface === "rgb(18, 45, 61)" && opened.card === "rgb(28, 60, 76)" && opened.backdrop === "none", opened);
     check(`${width}px expanded menu has no horizontal overflow`, !opened.overflow, opened);
     check(`${width}px expanded menu has one visible current-page destination`, await visibleAriaCurrent(page) === 1, {count: await visibleAriaCurrent(page)});
     if (width <= 390) check(`${width}px tall menu remains scrollable`, opened.scrollable && ["auto", "scroll"].includes(opened.overflowY), opened);
@@ -135,6 +160,97 @@ async function inspectViewport(page, width, height) {
   }
   if (!mobile) check(`${width}px has one visible current-page destination`, await visibleAriaCurrent(page) === 1, {count: await visibleAriaCurrent(page)});
   report.responsive.push({width, height, mobile, closed});
+}
+
+function exploreContrast() {
+  const surface = document.querySelector(".m01-explore-surface");
+  const rgba = value => {
+    const channels = value.match(/rgba?\(([^)]+)\)/)[1].match(/[\d.]+/g).map(Number);
+    return [...channels.slice(0, 3), channels[3] ?? 1];
+  };
+  const over = (paint, backdrop) => backdrop.map((value, i) => paint[i] * paint[3] + value * (1 - paint[3]));
+  const luminance = colors => colors.reduce((total, value, i) => {
+    const c = value / 255;
+    return total + [.2126, .7152, .0722][i] * (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+  }, 0);
+  function layersBehind(element) {
+    const layers = [];
+    for (let e = element; e && surface.contains(e); e = e.parentElement) layers.unshift(getComputedStyle(e));
+    // Bound the blur with black and white backdrops, including both gradient stops.
+    let backgrounds = [[0, 0, 0], [255, 255, 255]];
+    for (const layer of layers) {
+      backgrounds = backgrounds.map(bg => over(rgba(layer.backgroundColor), bg));
+      const stops = [...layer.backgroundImage.matchAll(/rgba?\([^)]+\)/g)].map(match => rgba(match[0]));
+      if (stops.length) {
+        const samples = backgrounds.flatMap(bg => stops.map(stop => over(stop, bg)));
+        backgrounds = [Math.min, Math.max].map(bound => [0, 1, 2].map(i => bound(...samples.map(bg => bg[i]))));
+      }
+    }
+    return backgrounds;
+  }
+  const minimum = selector => Math.min(...[...surface.querySelectorAll(selector)]
+    .filter(el => el.getClientRects().length).flatMap(el => {
+      const color = rgba(getComputedStyle(el).color);
+      return layersBehind(el).map(bg => {
+        const values = [luminance(over(color, bg)), luminance(bg)];
+        return (Math.max(...values) + .05) / (Math.min(...values) + .05);
+      });
+    }));
+  return {
+    text: minimum(".m01-explore-intro p, .m01-explore-intro span, .m01-nav-copy strong, .m01-nav-copy small, .m01-company-section > p, .m01-company-link > span:nth-child(2)"),
+    icons: minimum(".m01-nav-icon svg, .m01-nav-arrow svg, .m01-company-icon svg, .m01-company-link .m01-internal-chevron svg")
+  };
+}
+
+async function inspectDesktopGlass(page) {
+  await page.setViewportSize({width: 1440, height: 720});
+  await page.goto(report.base + "/providers/", {waitUntil: "networkidle"});
+  await page.evaluate(() => scrollTo({top: document.documentElement.scrollHeight, behavior: "instant"}));
+  await page.locator(".m01-explore-toggle").click();
+  await page.waitForFunction(() => document.getElementById("m01-explore-panel").classList.contains("is-open"));
+  const visual = await page.evaluate(() => {
+    const surface = document.querySelector(".m01-explore-surface");
+    const cards = [...surface.querySelectorAll(".m01-explore-grid a")];
+    const colors = [...new Set(cards.map(card => getComputedStyle(card.querySelector(".m01-nav-icon")).color))];
+    return {
+      footerBehindPanel: document.querySelector(".m01-footer").getBoundingClientRect().top < surface.getBoundingClientRect().bottom - 48,
+      blur: getComputedStyle(surface).backdropFilter,
+      gradient: getComputedStyle(surface).backgroundImage.startsWith("linear-gradient"),
+      lightCards: cards.every(card => getComputedStyle(card).backgroundColor === "rgba(255, 255, 255, 0.87)"),
+      navyTiles: cards.every(card => getComputedStyle(card.querySelector(".m01-nav-icon")).backgroundColor === "rgb(18, 45, 61)"),
+      navyText: cards.every(card => getComputedStyle(card.querySelector("strong")).color === "rgb(18, 45, 61)"),
+      colors,
+      currentHref: surface.querySelector('.m01-explore-grid [aria-current="page"]')?.getAttribute("href")
+    };
+  });
+  check("Ivory glass, white cards, approved icons and active state render over the dark footer",
+    visual.footerBehindPanel && visual.blur === "blur(18px)" && visual.gradient && visual.lightCards &&
+    visual.navyTiles && visual.navyText && JSON.stringify(visual.colors) === JSON.stringify(["rgb(154, 216, 213)", "rgb(226, 185, 120)", "rgb(143, 225, 186)"]) &&
+    visual.currentHref === "/providers/", visual);
+  const samples = [await page.evaluate(exploreContrast)];
+  await page.locator(".m01-explore-grid a").first().hover();
+  samples.push(await page.evaluate(exploreContrast));
+  await page.locator(".m01-company-link").first().hover();
+  samples.push(await page.evaluate(exploreContrast));
+  const contrast = {
+    text: Math.min(...samples.map(sample => sample.text)),
+    icons: Math.min(...samples.map(sample => sample.icons))
+  };
+  report.exploreContrast = contrast;
+  check("Glass contrast remains readable across backdrop extremes and hover", contrast.text >= 4.5 && contrast.icons >= 3, contrast);
+
+  await page.mouse.move(2, 2);
+  const file = path.join(output, "desktop-explore-1440-dark-backdrop.png");
+  await page.screenshot({path: file, animations: "disabled"});
+  report.screenshots.push({file: path.relative(root, file).replace(/\\/g, "/"), width: 1440, height: 720, state: "dark-backdrop"});
+  await page.locator(".m01-header").getByRole("link", {name: "Cytrea home", exact: true}).click();
+  await page.waitForURL(report.base + "/");
+  await page.locator(".m01-get-app").click();
+  check("Navbar lockup leads home and Get Cytrea focuses the unobscured download destination",
+    new URL(page.url()).hash === "#download" && await page.evaluate(() => {
+      const target = document.getElementById("download");
+      return document.activeElement === target && target.getBoundingClientRect().top >= document.querySelector(".m01-header").getBoundingClientRect().bottom - 1;
+    }));
 }
 
 async function capture(page, width, height, name, open) {
@@ -185,6 +301,7 @@ async function main() {
       check(`${route} returns 200`, response?.status() === 200, {status: response?.status()});
     }
     for (const [width, height] of [[1440, 900], [1024, 820], [768, 900], [390, 844], [320, 780]]) await inspectViewport(page, width, height);
+    await inspectDesktopGlass(page);
 
     await page.setViewportSize({width: 390, height: 844});
     await page.goto(report.base + "/", {waitUntil: "networkidle"});
