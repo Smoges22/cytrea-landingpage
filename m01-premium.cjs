@@ -13,6 +13,7 @@ const paths = Object.freeze({
   people: '<circle cx="9" cy="8" r="3"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6M22 21v-2a6 6 0 0 0-4-5"/>',
   check: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 12l3 3 5-6"/>',
   store: '<path d="m3 9 2-6h14l2 6M3 9v12h18V9M3 9h18M9 21v-7h6v7"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4M11 19h2"/>',
   school: '<path d="m2 9 10-5 10 5-10 5ZM6 11v7c4 3 8 3 12 0v-7M22 9v8"/>',
   book: '<path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2ZM12 6v15"/>',
   help: '<path d="M3 14v-2a9 9 0 0 1 18 0v2M3 12H2v6h4v-6ZM21 12h1v6h-4v-6ZM18 18v2a2 2 0 0 1-2 2h-4"/>',

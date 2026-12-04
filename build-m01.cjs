@@ -15,6 +15,7 @@ const {premiumCards} = require("./m01-premium.cjs");
 const {founderBody, founderHead} = require("./m01-founder.cjs");
 const {companyBody, companyHead} = require("./m01-company.cjs");
 const {decorateProductFrames} = require("./m01-device.cjs");
+const {applyConsistency} = require("./m01-consistency.cjs");
 const filename = process.argv[2] || path.join(__dirname, "../handoff-v0.5/Cytrea_V2_M01_Premium_Prototype_v0.5.html");
 const source = loadPrototype(filename);
 const views = Object.fromEntries([...source.matchAll(/<section\b(?=[^>]*data-screen)[^>]*\bid="([^\"]+)"/g)].map(match => [match[1], elementById(source, match[1])]));
@@ -117,7 +118,7 @@ for (const file of [...files, "schools", "meet-the-founder"]) {
     const image = tag.match(/src="\/images\/web\/([^\"]+)\.webp"/)[1];
     return tag.replace(' src=', ` srcset="/images/responsive/${image}-320.webp 320w, /images/responsive/${image}-560.webp 560w, /images/web/${image}.webp 780w" sizes="(max-width: 560px) 280px, (max-width: 1000px) 240px, 320px" src=`);
   });
-  fs.writeFileSync(path.join(__dirname, `${file}.html`), html);
+  fs.writeFileSync(path.join(__dirname, `${file}.html`), applyConsistency(html, file));
 }
 // Apply the owner's shared footer standard and stylesheet only; preserve the
 // special return page's main and every accepted return handler.
