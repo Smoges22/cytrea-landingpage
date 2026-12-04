@@ -41,6 +41,14 @@ exclude:
   - SHOWCASE_WALKTHROUGH_REVIEW.md
   - WARM_PREMIUM_REVIEW.md
   - WEBSITE_REVIEW.md
+  - M01_IMPLEMENTATION_REVIEW.md
+  - M01_FINISHING_REVIEW.md
+  - M01_OWNER_UI_REVIEW.md
+  - M01_PREMIUM_STANDARD_REVIEW.md
+  - M01_FOOTER_MATCH_REVIEW.md
+  - M01_CONTENT_PRODUCT_REVIEW.md
+  - m01-device.css
+  - m01-premium.css
   - screenshot-copy.md
   - screenshot-plan.md
   - "**/README.md"
@@ -64,3 +72,16 @@ exclude:
   - images/social/cytrea-og-image.png
   - images/social/vendor-partners-og.png
   - images/web/caregiver/caregiver-profile.webp
+
+  - images/current-app/caregiver/caregiver-dashboard.png
+  - images/web/caregiver/caregiver-dashboard.webp
+  - images/responsive/caregiver/caregiver-dashboard-320.webp
+  - images/responsive/caregiver/caregiver-dashboard-560.webp
+  - images/current-app/provider/provider-applicant-review.png
+  - images/web/provider/provider-applicant-review.webp
+  - images/responsive/provider/provider-applicant-review-320.webp
+  - images/responsive/provider/provider-applicant-review-560.webp
+  - images/current-app/provider/provider-checks-applicants.png
+  - images/web/provider/provider-checks-applicants.webp
+  - images/responsive/provider/provider-checks-applicants-320.webp
+  - images/responsive/provider/provider-checks-applicants-560.webp
