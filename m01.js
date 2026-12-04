@@ -25,11 +25,12 @@
   });
 
   const header = document.querySelector(".m01-header");
+  const actions = header?.querySelector(".m01-header-actions");
   const menuToggle = header?.querySelector(".m01-menu-toggle");
   const exploreToggle = header?.querySelector(".m01-explore-toggle");
   const nav = document.getElementById("m01-nav");
   const explorePanel = document.getElementById("m01-explore-panel");
-  if (!header || !menuToggle || !exploreToggle || !nav || !explorePanel || header.dataset.m01Ready) return;
+  if (!header || !actions || !menuToggle || !exploreToggle || !nav || !explorePanel || header.dataset.m01Ready) return;
 
   header.dataset.m01Ready = "true";
   const mobile = window.matchMedia("(max-width: 959px)");
@@ -150,24 +151,33 @@
   }
 
   function synchronizeBreakpoint() {
+    const focused = document.activeElement;
     cancelPending();
     nav.classList.remove("is-open", "is-closing");
     explorePanel.classList.remove("is-open", "is-closing");
     setMenuToggle(false);
     setExploreToggle(false);
     menuState = exploreState = "closed";
+    // Match the visual order so Tab enters the disclosure from its mobile toggle.
     if (mobile.matches) {
+      if (nav.previousElementSibling !== actions) nav.before(actions);
       menuToggle.hidden = false;
+      if (nav.contains(focused)) menuToggle.focus({preventScroll: true});
       nav.hidden = true;
       nav.inert = true;
       explorePanel.hidden = false;
       explorePanel.inert = false;
     } else {
+      if (nav.nextElementSibling !== actions) nav.after(actions);
       menuToggle.hidden = true;
       nav.hidden = false;
       nav.inert = false;
+      if (focused === menuToggle || explorePanel.contains(focused)) exploreToggle.focus({preventScroll: true});
       explorePanel.hidden = true;
       explorePanel.inert = true;
+    }
+    if (focused !== menuToggle && actions.contains(focused) && document.activeElement !== focused) {
+      focused.focus({preventScroll: true});
     }
     header.dataset.menuState = menuState;
     header.dataset.exploreState = exploreState;

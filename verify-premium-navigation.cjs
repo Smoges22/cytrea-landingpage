@@ -82,7 +82,8 @@ async function inspectViewport(page, width, height) {
   check(`${width}px header does not cover the page heading`, closed.headingTop >= closed.headerBottom - 1, {headerBottom: closed.headerBottom, headingTop: closed.headingTop});
   if (mobile) {
     check(`${width}px initializes as a closed mobile disclosure`, closed.menuVisible && closed.navHidden && closed.menuExpanded === "false", closed);
-    await page.locator(".m01-menu-toggle").click();
+    await page.locator(".m01-menu-toggle").focus();
+    await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.querySelector(".m01-nav")?.classList.contains("is-open"));
     const opened = await page.evaluate(() => {
       const nav = document.getElementById("m01-nav");
@@ -104,6 +105,11 @@ async function inspectViewport(page, width, height) {
     check(`${width}px expanded menu has no horizontal overflow`, !opened.overflow, opened);
     check(`${width}px expanded menu has one visible current-page destination`, await visibleAriaCurrent(page) === 1, {count: await visibleAriaCurrent(page)});
     if (width <= 390) check(`${width}px tall menu remains scrollable`, opened.scrollable && ["auto", "scroll"].includes(opened.overflowY), opened);
+    await page.keyboard.press("Tab");
+    check(`${width}px Tab enters the mobile menu`, await page.evaluate(() => document.activeElement?.matches(".m01-mobile-home")));
+    await page.keyboard.press("Shift+Tab");
+    check(`${width}px Shift+Tab returns to the mobile toggle`, await page.evaluate(() => document.activeElement?.matches(".m01-menu-toggle")));
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Escape");
     check(`${width}px Escape closes and restores focus`, await page.locator(".m01-menu-toggle").getAttribute("aria-expanded") === "false" && await page.evaluate(() => document.activeElement?.classList.contains("m01-menu-toggle")));
   } else {
