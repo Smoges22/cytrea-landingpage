@@ -1,9 +1,7 @@
-/* M01 disclosure navigation. No requests, collection, storage or account calls. */
+/* Premium Cytrea disclosure navigation. No requests, storage or account calls. */
 (function () {
   "use strict";
 
-  // Run after the legacy download enhancement so accessible names include its
-  // visible platform, availability label and help text from the same config.
   function synchronizeDownloadNames() {
     const downloads = window.CYTREA_DOWNLOADS?.resolve?.();
     if (!downloads) return;
@@ -17,7 +15,6 @@
   if (document.readyState === "complete") synchronizeDownloadNames();
   else document.addEventListener("DOMContentLoaded", synchronizeDownloadNames, {once: true});
 
-  // Hide social fallbacks if the shared configuration failed to load or has no links.
   const approvedSocial = window.CYTREA_SITE?.resolveSocial?.() || [];
   document.querySelectorAll(".m01-footer [data-social-links], .m01-menu-social[data-m01-social]").forEach(mount => {
     const approved = new Set(approvedSocial.map(item => item.url));
@@ -28,74 +25,76 @@
   });
 
   const header = document.querySelector(".m01-header");
-  const toggle = header?.querySelector(".m01-menu-toggle");
+  const menuToggle = header?.querySelector(".m01-menu-toggle");
+  const exploreToggle = header?.querySelector(".m01-explore-toggle");
   const nav = document.getElementById("m01-nav");
-  if (!header || !toggle || !nav || header.dataset.m01Ready) return;
+  const explorePanel = document.getElementById("m01-explore-panel");
+  if (!header || !menuToggle || !exploreToggle || !nav || !explorePanel || header.dataset.m01Ready) return;
+
   header.dataset.m01Ready = "true";
-  const compact = window.matchMedia("(max-width: 850px)");
+  const mobile = window.matchMedia("(max-width: 959px)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let closeTimer = 0;
+  let menuState = "closed";
+  let exploreState = "closed";
+  let menuTimer = 0;
+  let exploreTimer = 0;
   let openFrame = 0;
-  let state = "closed";
-  document.documentElement.classList.add("m01-enhanced");
 
   function cancelPending() {
-    window.clearTimeout(closeTimer);
+    window.clearTimeout(menuTimer);
+    window.clearTimeout(exploreTimer);
     window.cancelAnimationFrame(openFrame);
-    closeTimer = openFrame = 0;
+    menuTimer = exploreTimer = openFrame = 0;
   }
 
-  function setToggle(open) {
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+  function setMenuToggle(open) {
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
   }
 
-  function finishClose() {
-    if (state !== "closing" || !compact.matches) return;
-    window.clearTimeout(closeTimer);
-    closeTimer = 0;
-    state = "closed";
+  function setExploreToggle(open) {
+    exploreToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  function finishMenuClose() {
+    if (menuState !== "closing" || !mobile.matches) return;
+    menuState = "closed";
     nav.hidden = true;
+    nav.inert = true;
     nav.classList.remove("is-closing");
-    header.dataset.menuState = state;
+    header.dataset.menuState = menuState;
   }
 
   function closeMenu({restoreFocus = false, immediate = false} = {}) {
-    cancelPending();
-    if (compact.matches && (restoreFocus || nav.contains(document.activeElement))) {
-      toggle.focus({preventScroll: true});
-    }
-    setToggle(false);
+    window.clearTimeout(menuTimer);
+    menuTimer = 0;
+    if (!mobile.matches) return;
+    if (restoreFocus || nav.contains(document.activeElement)) menuToggle.focus({preventScroll: true});
+    setMenuToggle(false);
     nav.classList.remove("is-open");
-    if (!compact.matches) {
-      state = "closed";
-      nav.hidden = false;
-      nav.inert = false;
-      nav.classList.remove("is-closing");
-    } else if (immediate || reducedMotion.matches || nav.hidden) {
-      state = "closed";
-      nav.inert = true;
+    if (immediate || reducedMotion.matches || nav.hidden) {
+      menuState = "closed";
       nav.hidden = true;
+      nav.inert = true;
       nav.classList.remove("is-closing");
     } else {
-      state = "closing";
+      menuState = "closing";
       nav.inert = true;
       nav.classList.add("is-closing");
-      closeTimer = window.setTimeout(finishClose, 220);
+      menuTimer = window.setTimeout(finishMenuClose, 190);
     }
-    header.dataset.menuState = state;
+    header.dataset.menuState = menuState;
   }
 
   function openMenu() {
-    if (!compact.matches) return;
-    cancelPending();
-    state = "open";
+    if (!mobile.matches) return;
+    window.clearTimeout(menuTimer);
     nav.hidden = false;
     nav.inert = false;
     nav.classList.remove("is-closing");
-    setToggle(true);
-    header.dataset.menuState = state;
-    // Separate visibility from expansion so the disclosure animates in normal flow.
+    menuState = "open";
+    setMenuToggle(true);
+    header.dataset.menuState = menuState;
     nav.getBoundingClientRect();
     openFrame = window.requestAnimationFrame(() => {
       nav.classList.add("is-open");
@@ -103,9 +102,75 @@
     });
   }
 
+  function finishExploreClose() {
+    if (exploreState !== "closing" || mobile.matches) return;
+    exploreState = "closed";
+    explorePanel.hidden = true;
+    explorePanel.inert = true;
+    explorePanel.classList.remove("is-closing");
+    header.dataset.exploreState = exploreState;
+  }
+
+  function closeExplore({restoreFocus = false, immediate = false} = {}) {
+    window.clearTimeout(exploreTimer);
+    exploreTimer = 0;
+    if (mobile.matches) return;
+    if (restoreFocus || explorePanel.contains(document.activeElement)) exploreToggle.focus({preventScroll: true});
+    setExploreToggle(false);
+    explorePanel.classList.remove("is-open");
+    if (immediate || reducedMotion.matches || explorePanel.hidden) {
+      exploreState = "closed";
+      explorePanel.hidden = true;
+      explorePanel.inert = true;
+      explorePanel.classList.remove("is-closing");
+    } else {
+      exploreState = "closing";
+      explorePanel.inert = true;
+      explorePanel.classList.add("is-closing");
+      exploreTimer = window.setTimeout(finishExploreClose, 170);
+    }
+    header.dataset.exploreState = exploreState;
+  }
+
+  function openExplore({focusFirst = false} = {}) {
+    if (mobile.matches) return;
+    window.clearTimeout(exploreTimer);
+    explorePanel.hidden = false;
+    explorePanel.inert = false;
+    explorePanel.classList.remove("is-closing");
+    exploreState = "open";
+    setExploreToggle(true);
+    header.dataset.exploreState = exploreState;
+    explorePanel.getBoundingClientRect();
+    openFrame = window.requestAnimationFrame(() => {
+      explorePanel.classList.add("is-open");
+      if (focusFirst) explorePanel.querySelector(".m01-explore-grid a")?.focus({preventScroll: true});
+      openFrame = 0;
+    });
+  }
+
   function synchronizeBreakpoint() {
-    toggle.hidden = !compact.matches;
-    closeMenu({immediate: true});
+    cancelPending();
+    nav.classList.remove("is-open", "is-closing");
+    explorePanel.classList.remove("is-open", "is-closing");
+    setMenuToggle(false);
+    setExploreToggle(false);
+    menuState = exploreState = "closed";
+    if (mobile.matches) {
+      menuToggle.hidden = false;
+      nav.hidden = true;
+      nav.inert = true;
+      explorePanel.hidden = false;
+      explorePanel.inert = false;
+    } else {
+      menuToggle.hidden = true;
+      nav.hidden = false;
+      nav.inert = false;
+      explorePanel.hidden = true;
+      explorePanel.inert = true;
+    }
+    header.dataset.menuState = menuState;
+    header.dataset.exploreState = exploreState;
   }
 
   function fragmentTarget(hash) {
@@ -125,21 +190,41 @@
     if (target) focusFragment(target, false);
   }
 
-  toggle.addEventListener("click", () => {
-    if (state === "open") closeMenu();
+  menuToggle.addEventListener("click", () => {
+    if (menuState === "open") closeMenu();
     else openMenu();
   });
+  exploreToggle.addEventListener("click", () => {
+    if (exploreState === "open") closeExplore();
+    else openExplore();
+  });
+  exploreToggle.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" && exploreState !== "open") {
+      event.preventDefault();
+      openExplore({focusFirst: true});
+    }
+  });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && state === "open") {
+    if (event.key !== "Escape") return;
+    if (mobile.matches && menuState === "open") {
       event.preventDefault();
       closeMenu({restoreFocus: true});
+    } else if (!mobile.matches && exploreState === "open") {
+      event.preventDefault();
+      closeExplore({restoreFocus: true});
     }
   });
   document.addEventListener("pointerdown", event => {
-    if (state === "open" && !header.contains(event.target)) closeMenu();
+    if (!header.contains(event.target)) {
+      if (mobile.matches && menuState === "open") closeMenu();
+      if (!mobile.matches && exploreState === "open") closeExplore();
+    }
   });
   document.addEventListener("focusin", event => {
-    if (state === "open" && !header.contains(event.target)) closeMenu();
+    if (!header.contains(event.target)) {
+      if (mobile.matches && menuState === "open") closeMenu();
+      if (!mobile.matches && exploreState === "open") closeExplore();
+    }
   });
   document.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
@@ -147,15 +232,14 @@
     if (link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
     const destination = new URL(link.href, window.location.href);
     const samePage = destination.origin === window.location.origin && destination.pathname === window.location.pathname && destination.search === window.location.search;
-    if (header.contains(link)) closeMenu({immediate: true});
+    if (header.contains(link)) {
+      if (mobile.matches) closeMenu({immediate: true});
+      else closeExplore({immediate: true});
+    }
     const target = samePage && fragmentTarget(destination.hash);
     if (target) {
       event.preventDefault();
-      closeMenu({immediate: true});
-      if (destination.hash !== window.location.hash) {
-        window.history.pushState(null, "", destination.pathname + destination.search + destination.hash);
-      }
-      // Repeated activation must still scroll to the intended section.
+      if (destination.hash !== window.location.hash) window.history.pushState(null, "", destination.pathname + destination.search + destination.hash);
       focusFragment(target);
     } else if (samePage && !destination.hash && header.contains(link)) {
       event.preventDefault();
@@ -168,12 +252,17 @@
       }
     }
   });
+
   nav.addEventListener("transitionend", event => {
-    if (event.target === nav && event.propertyName === "grid-template-rows" && state === "closing") finishClose();
+    if (event.target === nav && event.propertyName === "opacity" && menuState === "closing") finishMenuClose();
   });
-  compact.addEventListener("change", synchronizeBreakpoint);
+  explorePanel.addEventListener("transitionend", event => {
+    if (event.target === explorePanel && event.propertyName === "opacity" && exploreState === "closing") finishExploreClose();
+  });
+  mobile.addEventListener("change", synchronizeBreakpoint);
   reducedMotion.addEventListener("change", () => {
-    if (state === "closing") closeMenu({immediate: true});
+    if (menuState === "closing") closeMenu({immediate: true});
+    if (exploreState === "closing") closeExplore({immediate: true});
   });
   window.addEventListener("pagehide", cancelPending);
   window.addEventListener("hashchange", focusArrivalFragment);

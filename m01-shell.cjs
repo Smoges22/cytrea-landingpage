@@ -9,12 +9,31 @@ const escape = value => String(value).replace(/[&<>"']/g, character => ({
 const icon = path => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 const arrow = '<span aria-hidden="true">→</span>';
 const internalChevron = `<span class="m01-internal-chevron" aria-hidden="true">${icon('<path d="m9 5 7 7-7 7"/>')}</span>`;
-const links = [
-  {key:"caregivers", href:"/caregivers/", label:"Find work", title:"Find caregiver jobs", description:"Discover your next opportunity", path:hiringIcons.caregiver},
-  {key:"providers", href:"/providers/", label:"Hire caregivers", title:"Hire caregivers", description:"Build your care team", path:hiringIcons.provider},
-  {key:"vendors", href:"/vendor-partners/", label:"Vendors", title:"Vendor partners", description:"Grow your business", path:'<path d="m3 9 2-6h14l2 6 M3 9v12h18V9 M3 9h18 M9 21v-7h6v7"/>'},
-  {key:"schools", href:"/schools/", label:"Training schools", title:"Training schools", description:"Connect your graduates", path:'<path d="m2 10 10-5 10 5-10 5Z M6 12v6c4 3 8 3 12 0v-6 M22 10v7"/>'},
-  {key:"resources", href:"/resources/", label:"Resources", title:"AFH Resource Center", description:"Knowledge and practical support", path:'<path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Z M12 6v15"/>'}
+const paths = Object.freeze({
+  home: '<circle cx="12" cy="12" r="8.5"/><path d="m14.8 9.2-1.7 3.9-3.9 1.7 1.7-3.9Z"/>',
+  caregiver: hiringIcons.caregiver,
+  provider: hiringIcons.provider,
+  explore: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  vendor: '<path d="m3 9 2-6h14l2 6 M3 9v12h18V9 M3 9h18 M9 21v-7h6v7"/>',
+  school: '<path d="m2 10 10-5 10 5-10 5Z M6 12v6c4 3 8 3 12 0v-6 M22 10v7"/>',
+  product: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4 M11 19h2"/>',
+  resource: '<path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Z M12 6v15"/>',
+  company: '<path d="M4 21V5l8-3v19 M12 8h8v13 M2 21h20 M7 7v1m0 4v1m0 4v1m8-7v1m3-1v1m-3 4v1m3-1v1"/>',
+  founder: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>',
+  support: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m-3.6-9.2 3.6-3.6m-9.2 9.2-3.6 3.6"/>'
+});
+const exploreLinks = [
+  {key:"caregivers", href:"/caregivers/", title:"Caregivers", description:"Find Adult Family Home opportunities that fit your life.", tone:"aqua", path:paths.caregiver},
+  {key:"providers", href:"/providers/", title:"Providers", description:"Build your care team with a direct hiring workflow.", tone:"gold", path:paths.provider},
+  {key:"vendors", href:"/vendor-partners/", title:"Vendor partners", description:"Connect trusted services with the AFH community.", tone:"aqua", path:paths.vendor},
+  {key:"schools", href:"/schools/", title:"Training schools", description:"Help graduates discover their next opportunity.", tone:"gold", path:paths.school},
+  {key:"product", href:"/product/", title:"Explore the app", description:"See Cytrea's genuine mobile experience and workflows.", tone:"mint", path:paths.product},
+  {key:"resources", href:"/resources/", title:"AFH Resource Center", description:"Find practical guidance for caregivers and providers.", tone:"mint", path:paths.resource}
+];
+const companyLinks = [
+  {key:"about", href:"/about/", label:"About Cytrea", tone:"aqua", path:paths.company},
+  {key:"meet-the-founder", href:"/meet-the-founder/", label:"Meet the Founder", tone:"gold", path:paths.founder},
+  {key:"support", href:"/support/", label:"Help &amp; Support", tone:"mint", path:paths.support}
 ];
 
 function routeKey(active) {
@@ -29,9 +48,16 @@ function brand(className = "") {
 function header(active = "home") {
   const key = routeKey(active);
   const download = key === "home" ? "#download" : "/#download";
-  const tones = {caregivers: "aqua", providers: "gold", vendors: "aqua", schools: "gold", resources: "mint"};
-  const rows = links.map(link => `<a class="m01-nav-link" href="${link.href}"${key === link.key ? ' aria-current="page"' : ""}><span class="m01-desktop-label">${link.label}</span><span class="m01-nav-icon m01-icon-tone--${tones[link.key]}">${icon(link.path)}</span><span class="m01-nav-copy"><strong>${link.title}</strong><small>${link.description}</small></span><span class="m01-nav-arrow" aria-hidden="true">›</span></a>`).join("");
-  return `<header class="m01-header"><div class="wrap m01-head">${brand()}<div class="m01-header-actions"><a class="button primary m01-get-app" href="${download}">Get Cytrea ${arrow}</a><button class="m01-menu-toggle" type="button" aria-label="Open navigation" aria-controls="m01-nav" aria-expanded="false" hidden><span class="m01-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span></button></div><nav id="m01-nav" class="m01-nav" aria-label="Primary navigation"><div class="m01-nav-panel"><div class="m01-nav-content"><div class="m01-menu-heading"><span>Explore Cytrea</span></div>${rows}<div class="m01-menu-extra"><a href="/about/"${key === "about" ? ' aria-current="page"' : ""}>About Cytrea ${internalChevron}</a><a href="/support/"${key === "support" ? ' aria-current="page"' : ""}>Help &amp; support ${internalChevron}</a></div><div class="m01-menu-footer"><a class="button primary" href="${download}">Get Cytrea ${arrow}</a>${socialMarkup(true)}<p>One Platform. More Opportunities.</p></div></div></div></nav></div></header>`;
+  const primaryLink = (item, label, tone) => `<a class="m01-primary-link m01-icon-tone--${tone}" href="${item.href}"${key === item.key ? ' aria-current="page"' : ""}><span class="m01-primary-icon">${icon(item.path)}</span><span>${label}</span></a>`;
+  const home = {key:"home", href:"/", path:paths.home};
+  const caregiver = {key:"caregivers", href:"/caregivers/", path:paths.caregiver};
+  const provider = {key:"providers", href:"/providers/", path:paths.provider};
+  const resources = {key:"resources", href:"/resources/", path:paths.resource};
+  const exploreCurrent = ["vendors", "schools", "product"].includes(key) || companyLinks.some(link => link.key === key);
+  const cards = exploreLinks.map(link => `<a class="m01-explore-card m01-icon-tone--${link.tone}" href="${link.href}"${key === link.key ? ' aria-current="page"' : ""}><span class="m01-nav-icon">${icon(link.path)}</span><span class="m01-nav-copy"><strong>${link.title}</strong><small>${link.description}</small></span><span class="m01-nav-arrow" aria-hidden="true">${internalChevron}</span></a>`).join("");
+  const companies = companyLinks.map(link => `<a class="m01-company-link m01-icon-tone--${link.tone}" href="${link.href}"${key === link.key ? ' aria-current="page"' : ""}><span class="m01-company-icon">${icon(link.path)}</span><span>${link.label}</span>${internalChevron}</a>`).join("");
+  const mobileHome = `<a class="m01-explore-card m01-mobile-home m01-icon-tone--aqua" href="/"${key === "home" ? ' aria-current="page"' : ""}><span class="m01-nav-icon">${icon(paths.home)}</span><span class="m01-nav-copy"><strong>Home</strong><small>Return to the Cytrea homepage.</small></span><span class="m01-nav-arrow" aria-hidden="true">${internalChevron}</span></a>`;
+  return `<header class="m01-header"><div class="wrap m01-head">${brand("m01-brand--plate")}<nav id="m01-nav" class="m01-nav" aria-label="Primary navigation"><div class="m01-desktop-nav">${primaryLink(home, "Home", "aqua")}${primaryLink(caregiver, "Caregivers", "aqua")}${primaryLink(provider, "Providers", "gold")}<button class="m01-explore-toggle${exploreCurrent ? " is-current" : ""}" type="button" aria-expanded="false" aria-controls="m01-explore-panel"><span class="m01-primary-icon m01-icon-tone--gold">${icon(paths.explore)}</span><span>Explore</span><span class="m01-toggle-chevron" aria-hidden="true">${icon('<path d="m7 9 5 5 5-5"/>')}</span></button>${primaryLink(resources, "Resources", "mint")}</div><div id="m01-explore-panel" class="m01-explore-panel"><div class="m01-explore-surface"><div class="m01-mobile-menu-title"><span>Explore Cytrea</span><small>Choose where you would like to go.</small></div>${mobileHome}<div class="m01-explore-intro"><p>Explore Cytrea</p><span>Purpose-built pathways for the Adult Family Home community.</span></div><div class="m01-explore-grid">${cards}</div><div class="m01-company-section"><p>Company</p><div class="m01-company-links">${companies}</div></div><div class="m01-mobile-menu-footer">${socialMarkup(true)}<p>One Platform. More Opportunities.</p></div><span class="m01-menu-waves" aria-hidden="true"></span></div></div></nav><div class="m01-header-actions"><a class="button primary m01-get-app" href="${download}">Get Cytrea ${arrow}</a><button class="m01-menu-toggle" type="button" aria-label="Open navigation" aria-controls="m01-nav" aria-expanded="false" hidden><span class="m01-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span></button></div></div></header>`;
 }
 
 function socialMarkup(menu = false) {
