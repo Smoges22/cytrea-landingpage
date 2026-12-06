@@ -140,7 +140,7 @@ fs.writeFileSync(path.join(__dirname, "m01-critical.css"), `/* Scoped homepage d
 // Preserve the accepted shell CSS as a pinned input. Compile the reusable visual
 // addendum into the same stylesheet, avoiding another render-blocking request.
 const acceptedShellCss = execFileSync("git", ["show", "5f4238c6eb09ccd343b3284656aab5b58978567b:m01.css"], {cwd: __dirname, encoding: "utf8"});
-fs.writeFileSync(path.join(__dirname, "m01.css"), acceptedShellCss.replace(/\r\n/g, "\n") + "\n" + fs.readFileSync(path.join(__dirname, "m01-premium.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-device.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-navigation.css"), "utf8"));
+fs.writeFileSync(path.join(__dirname, "m01.css"), acceptedShellCss.replace(/\r\n/g, "\n") + "\n" + fs.readFileSync(path.join(__dirname, "m01-premium.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-device.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-home-hero.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-home-benefits.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-navigation.css"), "utf8"));
 
 const manifest = JSON.parse(original("hosting-public-files.json"));
 manifest.routes.push("schools", "meet-the-founder");

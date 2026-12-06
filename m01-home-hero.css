@@ -1,0 +1,46 @@
+/* Homepage composition only; the shared product device system stays unchanged. */
+.m01-site #home .home-hero { padding-block: clamp(30px, 3vw, 48px); }
+.m01-site #home .hero-grid {
+  max-width: 1360px;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: clamp(28px, 3vw, 44px);
+}
+.m01-site .m01-hero-dual {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start; justify-items: center; gap: 18px 24px;
+  width: 100%; max-width: 680px; margin-inline: auto; padding: 30px 24px 22px;
+}
+.m01-site .m01-hero-dual .m01-phone { width: min(100%, 260px); }
+.m01-site .m01-hero-dual .m01-phone:nth-child(2) { margin-top: 32px; }
+.m01-site .m01-hero-dual .m01-device-frame { transform: rotate(2deg); }
+.m01-site .m01-hero-device--caregiver .m01-device-frame {
+  transform: rotate(-2deg);
+  background: linear-gradient(#f4faf9, #f4faf9) padding-box,
+    linear-gradient(112deg, #f1faf9 1%, #7d999d 12%, #e8f3f3 24%, #3d7b80 46%, #f7fbfc 69%, #668e95 91%, #dce9e8) border-box;
+}
+.m01-site .m01-hero-device--caregiver .m01-device-frame::after {
+  background: radial-gradient(ellipse, #7ea9ac47, #ffffff8c 55%, transparent 75%);
+}
+.m01-site .m01-hero-dual .m01-device-figure > figcaption {
+  display: grid; gap: 2px; padding-top: 18px;
+  color: #31545e; font-size: .875rem; line-height: 1.5;
+}
+.m01-site .m01-hero-role-label { color: #065d65; font-size: .9375rem; font-weight: 750; }
+.m01-site .m01-hero-device--provider .m01-hero-role-label { color: #8b5d20; }
+.m01-site .m01-hero-disclosure {
+  grid-column: 1 / -1; align-self: end; max-width: none; margin: 0;
+  color: #31545e; font-size: .875rem; line-height: 1.6; text-align: center;
+}
+@media (max-width: 1199px) {
+  .m01-site #home .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .m01-site #home .hero-copy { max-width: 720px; }
+}
+@media (max-width: 699px) {
+  .m01-site .m01-hero-dual {
+    grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 26px 16px 22px;
+  }
+  .m01-site .m01-hero-dual .m01-phone { width: min(100%, 280px); }
+  .m01-site .m01-hero-dual .m01-phone:nth-child(2) { margin-top: 0; }
+  .m01-site .m01-hero-dual .m01-device-frame { transform: rotate(1deg); }
+  .m01-site .m01-hero-device--caregiver .m01-device-frame { transform: rotate(-1deg); }
+}

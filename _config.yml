@@ -48,6 +48,8 @@ exclude:
   - M01_FOOTER_MATCH_REVIEW.md
   - M01_CONTENT_PRODUCT_REVIEW.md
   - m01-device.css
+  - m01-home-hero.css
+  - m01-home-benefits.css
   - m01-premium.css
   - screenshot-copy.md
   - screenshot-plan.md
