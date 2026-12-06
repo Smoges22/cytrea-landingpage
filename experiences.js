@@ -20,7 +20,7 @@
         link.setAttribute("aria-label", `Cytrea on ${item.name} (opens in a new tab)`);
         if (item.icon) {
           const icon = document.createElement("img");
-          icon.src = item.icon; icon.alt = ""; icon.width = 24; icon.height = 24;
+          icon.src = item.footerIcon || item.icon; icon.alt = ""; icon.width = 24; icon.height = 24;
           icon.setAttribute("aria-hidden", "true"); link.append(icon);
         } else {
           const monogram = document.createElement("span");

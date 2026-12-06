@@ -1,0 +1,66 @@
+/* Homepage value bar only; no shared navigation, card or footer overrides. */
+.m01-site .m01-home-benefits {
+  color: #fff;
+  border-block: 1px solid var(--m01-line-dark, #385360);
+  background: linear-gradient(115deg, #122d3d, #123b48 58%, #122d3d);
+  box-shadow: 0 12px 28px -28px #06192380;
+}
+.m01-home-benefits .m01-home-benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 20px;
+  margin: 0;
+  padding: 22px 0;
+  list-style: none;
+}
+.m01-home-benefits .m01-home-benefit {
+  --m01-benefit-accent: #9ad8d5;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding-right: 20px;
+  border-right: 1px solid var(--m01-line-dark, #385360);
+}
+.m01-home-benefits .m01-home-benefit:last-child { padding-right: 0; border-right: 0; }
+.m01-home-benefits .m01-home-benefit--mint { --m01-benefit-accent: #8fe1ba; }
+.m01-home-benefits .m01-home-benefit--gold { --m01-benefit-accent: #e2b978; }
+.m01-home-benefits .m01-home-benefit-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--m01-benefit-accent);
+  border: 1px solid #42616c;
+  border-radius: 11px;
+  background: var(--m01-panel, #1c3c4c);
+}
+.m01-home-benefits .m01-home-benefit-icon svg { display: block; width: 24px; height: 24px; }
+.m01-home-benefits .m01-home-benefit-label {
+  color: #fff;
+  font-size: .9375rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.m01-home-benefits .m01-home-benefit-label::after {
+  display: block;
+  width: 28px;
+  height: 2px;
+  margin-top: 7px;
+  border-radius: 2px;
+  background: var(--m01-benefit-accent);
+  content: "";
+}
+@media (max-width: 1099px) {
+  .m01-home-benefits .m01-home-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m01-home-benefits .m01-home-benefit:nth-child(2n) { padding-right: 0; border-right: 0; }
+}
+@media (max-width: 560px) {
+  .m01-home-benefits .m01-home-benefits-grid { gap: 18px 14px; padding-block: 20px; }
+  .m01-home-benefits .m01-home-benefit { gap: 10px; padding-right: 12px; }
+}
+@media (max-width: 359px) {
+  .m01-home-benefits .m01-home-benefits-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 18px; }
+  .m01-home-benefits .m01-home-benefit { padding-right: 0; border-right: 0; }
+}

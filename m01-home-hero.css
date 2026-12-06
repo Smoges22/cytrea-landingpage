@@ -1,0 +1,65 @@
+/* Homepage composition only; the shared product device system stays unchanged. */
+.m01-site #home .home-hero { padding-block: clamp(30px, 3vw, 48px); }
+.m01-site #home .hero-grid {
+  max-width: 1360px;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: clamp(16px, 2.6vw, 36px);
+}
+.m01-site #home .hero-copy h1 { font-size: clamp(2.25rem, 4.5vw, 4.5rem); }
+.m01-site #home .hero-copy .lead { font-size: clamp(1rem, 1.3vw, 1.25rem); }
+.m01-site #home .hero-copy .actions { flex-wrap: wrap; gap: clamp(8px, 1vw, 12px); }
+.m01-site #home .hero-copy .actions .button { min-height: 48px; font-size: clamp(.875rem, 1.1vw, 1rem); }
+.m01-site .m01-hero-dual {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch; justify-items: center; gap: 18px clamp(16px, 1.7vw, 24px);
+  width: 100%; max-width: 680px; margin-inline: auto; padding: clamp(14px, 1.7vw, 30px);
+}
+.m01-site .m01-hero-dual .m01-phone { display: flex; flex-direction: column; width: min(100%, 260px); }
+.m01-site .m01-hero-dual .m01-phone:nth-child(2) { margin-top: clamp(14px, 2.2vw, 32px); }
+.m01-site .m01-hero-dual .m01-device-frame { transform: rotate(2deg); }
+.m01-site .m01-hero-device--caregiver .m01-device-frame {
+  transform: rotate(-2deg);
+  background: linear-gradient(#f4faf9, #f4faf9) padding-box,
+    linear-gradient(112deg, #f1faf9 1%, #7d999d 12%, #e8f3f3 24%, #3d7b80 46%, #f7fbfc 69%, #668e95 91%, #dce9e8) border-box;
+}
+.m01-site .m01-hero-device--caregiver .m01-device-frame::after {
+  background: radial-gradient(ellipse, #7ea9ac47, #ffffff8c 55%, transparent 75%);
+}
+.m01-site .m01-hero-dual .m01-device-figure > figcaption {
+  display: grid; grid-template-rows: auto 3em; gap: 2px;
+  margin-top: auto; padding-top: clamp(10px, 1.25vw, 18px);
+  color: #31545e; font-size: .875rem; line-height: 1.5;
+}
+.m01-site .m01-hero-role-label { color: #122d3d; font-size: .9375rem; font-weight: 750; }
+.m01-site .m01-hero-disclosure {
+  grid-column: 1 / -1; align-self: end; max-width: none; margin: 0;
+  color: #31545e; font-size: .875rem; line-height: 1.6; text-align: center;
+}
+@media (min-width: 700px) and (max-width: 1199px) {
+  .m01-site .m01-hero-dual .m01-device-frame {
+    --m01-device-edge: 2px; --m01-device-inset: 3px;
+    --m01-device-radius: clamp(20px, 2.6vw, 28px);
+  }
+  .m01-site .m01-hero-dual .m01-device-frame > img { border-radius: clamp(14px, 2vw, 20px); }
+  .m01-site #home .hero-copy .actions .button { padding: 12px 14px; }
+}
+@media (max-width: 699px) {
+  /* Owner-approved Option A: full-width copy above paired product previews. */
+  .m01-site #home .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .m01-site #home .hero-copy h1 { font-size: clamp(2.25rem, 8vw, 2.75rem); }
+  .m01-site .m01-hero-dual {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px clamp(10px, 3vw, 14px);
+    padding: clamp(18px, 5vw, 24px) clamp(8px, 2.8vw, 12px) 18px;
+  }
+  .m01-site .m01-hero-dual .m01-phone { width: 100%; }
+  .m01-site .m01-hero-dual .m01-phone:nth-child(2) { margin-top: clamp(12px, 4vw, 18px); }
+  .m01-site .m01-hero-dual .m01-device-figure > figcaption { padding-top: 12px; }
+  .m01-site .m01-hero-dual .m01-device-frame {
+    --m01-device-edge: 2px; --m01-device-inset: 2px;
+    --m01-device-radius: clamp(14px, 5.2vw, 22px);
+    transform: rotate(1deg);
+  }
+  .m01-site .m01-hero-dual .m01-device-frame > img { border-radius: clamp(10px, 4vw, 18px); }
+  .m01-site .m01-hero-device--caregiver .m01-device-frame { transform: rotate(-1deg); }
+}
