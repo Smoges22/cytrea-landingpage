@@ -830,16 +830,23 @@ details[open] > summary .m01-faq-state::after { display: none; }
   .m01-site #home .hero-copy .actions .button { padding: 12px 14px; }
 }
 @media (max-width: 699px) {
-  /* Readable narrow-screen alternative, retained for the owner's review. */
+  /* Owner-approved Option A: full-width copy above paired product previews. */
   .m01-site #home .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .m01-site #home .hero-copy h1 { font-size: clamp(2.25rem, 8vw, 2.75rem); }
   .m01-site .m01-hero-dual {
-    grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 26px 16px 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px clamp(10px, 3vw, 14px);
+    padding: clamp(18px, 5vw, 24px) clamp(8px, 2.8vw, 12px) 18px;
   }
-  .m01-site .m01-hero-dual .m01-phone { width: min(100%, 280px); }
-  .m01-site .m01-hero-dual .m01-phone:nth-child(2) { margin-top: 0; }
-  .m01-site .m01-hero-dual .m01-device-figure > figcaption { grid-template-rows: auto auto; margin-top: 0; }
-  .m01-site .m01-hero-dual .m01-device-frame { transform: rotate(1deg); }
+  .m01-site .m01-hero-dual .m01-phone { width: 100%; }
+  .m01-site .m01-hero-dual .m01-phone:nth-child(2) { margin-top: clamp(12px, 4vw, 18px); }
+  .m01-site .m01-hero-dual .m01-device-figure > figcaption { padding-top: 12px; }
+  .m01-site .m01-hero-dual .m01-device-frame {
+    --m01-device-edge: 2px; --m01-device-inset: 2px;
+    --m01-device-radius: clamp(14px, 5.2vw, 22px);
+    transform: rotate(1deg);
+  }
+  .m01-site .m01-hero-dual .m01-device-frame > img { border-radius: clamp(10px, 4vw, 18px); }
   .m01-site .m01-hero-device--caregiver .m01-device-frame { transform: rotate(-1deg); }
 }
 
