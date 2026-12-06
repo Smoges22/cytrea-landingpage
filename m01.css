@@ -725,6 +725,18 @@ details[open] > summary .m01-faq-state::after { display: none; }
   .m01-consistency #resource-faq .questions details > div { animation: none; }
 }
 
+/* Outer section paint follows the approved Explore ivory/aqua blend.
+   Device compositions, images, cards and the navigation/footer keep their surfaces. */
+.m01-site {
+  --m01-page-surface: linear-gradient(127deg, #fbf8f2 12%, #e2f5f1);
+}
+.m01-site :is(.home-hero, .role-hero, .plain-hero, .band-soft, .founder-band, .block--tinted, .showcase-chapter),
+.m01-site :is(.m01-marketplace, .m01-resources),
+.m01-site .m01-marketplace #vendor-directory,
+.m01-site .m01-consistency :is(#vendor-intake, #early-access-form) {
+  background: var(--m01-page-surface);
+}
+
 /* Shared presentation around genuine screenshots; no runtime or image dependency. */
 .m01-site .m01-device-scene {
   position: relative; isolation: isolate; overflow: visible;
