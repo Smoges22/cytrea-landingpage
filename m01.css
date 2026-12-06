@@ -812,7 +812,7 @@ details[open] > summary .m01-faq-state::after { display: none; }
   color: #31545e; font-size: .875rem; line-height: 1.5;
 }
 .m01-site .m01-hero-role-label { color: #065d65; font-size: .9375rem; font-weight: 750; }
-.m01-site .m01-hero-device--provider .m01-hero-role-label { color: #8b5d20; }
+.m01-site .m01-hero-device--provider .m01-hero-role-label { color: #744e1f; }
 .m01-site .m01-hero-disclosure {
   grid-column: 1 / -1; align-self: end; max-width: none; margin: 0;
   color: #31545e; font-size: .875rem; line-height: 1.6; text-align: center;
