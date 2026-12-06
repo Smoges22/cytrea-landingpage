@@ -16,6 +16,7 @@ const {founderBody, founderHead} = require("./m01-founder.cjs");
 const {companyBody, companyHead} = require("./m01-company.cjs");
 const {decorateProductFrames} = require("./m01-device.cjs");
 const {applyConsistency} = require("./m01-consistency.cjs");
+const {supportPresentation} = require("./m01-support.cjs");
 const filename = process.argv[2] || path.join(__dirname, "../handoff-v0.5/Cytrea_V2_M01_Premium_Prototype_v0.5.html");
 const source = loadPrototype(filename);
 const views = Object.fromEntries([...source.matchAll(/<section\b(?=[^>]*data-screen)[^>]*\bid="([^\"]+)"/g)].map(match => [match[1], elementById(source, match[1])]));
@@ -88,6 +89,7 @@ for (const file of [...files, "schools", "meet-the-founder"]) {
   const isNew = Boolean(bodies[file]);
   // Preserve legal/support main content, existing galleries and route front matter.
   let main = isNew ? `<main id="content" tabindex="-1">${customerCopy(bodies[file])}</main>` : retainCompatibleMain(file, elementById(prior, "content"));
+  if (file === "support") main = supportPresentation(main);
   main = publicScreens(main);
   main = premiumCards(main, file);
   main = decorateProductFrames(main, file);
@@ -140,7 +142,7 @@ fs.writeFileSync(path.join(__dirname, "m01-critical.css"), `/* Scoped homepage d
 // Preserve the accepted shell CSS as a pinned input. Compile the reusable visual
 // addendum into the same stylesheet, avoiding another render-blocking request.
 const acceptedShellCss = execFileSync("git", ["show", "5f4238c6eb09ccd343b3284656aab5b58978567b:m01.css"], {cwd: __dirname, encoding: "utf8"});
-fs.writeFileSync(path.join(__dirname, "m01.css"), acceptedShellCss.replace(/\r\n/g, "\n") + "\n" + fs.readFileSync(path.join(__dirname, "m01-premium.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-device.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-home-hero.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-home-benefits.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-navigation.css"), "utf8"));
+fs.writeFileSync(path.join(__dirname, "m01.css"), acceptedShellCss.replace(/\r\n/g, "\n") + "\n" + fs.readFileSync(path.join(__dirname, "m01-premium.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-device.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-home-hero.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-home-benefits.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-surfaces.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-corporate.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-support.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "m01-navigation.css"), "utf8"));
 
 const manifest = JSON.parse(original("hosting-public-files.json"));
 manifest.routes.push("schools", "meet-the-founder");

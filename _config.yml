@@ -50,6 +50,9 @@ exclude:
   - m01-device.css
   - m01-home-hero.css
   - m01-home-benefits.css
+  - m01-surfaces.css
+  - m01-corporate.css
+  - m01-support.css
   - m01-premium.css
   - screenshot-copy.md
   - screenshot-plan.md

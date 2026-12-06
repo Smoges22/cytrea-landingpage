@@ -468,6 +468,8 @@ html { scroll-padding-top: 116px; }
     transform: translateY(-6px);
     transition: opacity 150ms ease, transform 180ms ease;
   }
+  /* Reserve the closed-menu layout before deferred initialization, too. */
+  .m01-enhanced .m01-header:not([data-m01-ready]) .m01-nav { display: none; }
   .m01-enhanced .m01-nav.is-open { opacity: 1; transform: none; }
   .m01-enhanced .m01-nav.is-closing { pointer-events: none; }
   .m01-desktop-nav { display: none; }
